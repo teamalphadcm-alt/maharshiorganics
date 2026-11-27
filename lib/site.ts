@@ -38,9 +38,7 @@ export const NAV = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/products", label: "Products" },
-  { href: "/why-organic", label: "Why Organic" },
-  { href: "/our-promise", label: "Our Promise" },
-  { href: "/organic-living", label: "Organic Living" },
+  { href: "/gallery", label: "Gallery" },
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
 ];
@@ -107,4 +105,79 @@ export const PRODUCTS: Product[] = [
   { name: "Cashews", category: "Dry Fruits & Nuts", emoji: "🥜", desc: "Creamy whole cashews, carefully sourced.", tags: ["Whole"] },
   { name: "Black Raisins", category: "Dry Fruits & Nuts", emoji: "🍇", desc: "Sun-dried seedless raisins with no sulphur treatment.", tags: ["Sun-dried"] },
   { name: "Urja Revitalizing Salt", category: "Wellness & Bath", emoji: "🛁", desc: "Artisanal bath salts with Himalayan pink rock salt, Epsom salt, rose & chamomile petals, herbs and a special essential oil blend.", tags: ["100% Natural", "Bath Salt"], featured: true, image: "/products/urja-revitalizing-salt.png" },
+];
+
+export type GalleryCategory = "Our Store" | "Products" | "Farms & Sourcing" | "Community";
+
+export type GalleryItem = {
+  caption: string;
+  category: GalleryCategory;
+  /** Shown on the placeholder tile until a photo is added. */
+  emoji: string;
+  /** Photo served from /public/gallery, e.g. "/gallery/store-front.jpg". Leave empty to show a placeholder. */
+  src?: string;
+  /** Tall tiles span two rows in the grid. */
+  tall?: boolean;
+};
+
+// Add real photos to /public/gallery and set `src` on each item.
+export const GALLERY: GalleryItem[] = [
+  { caption: "Our store at Rajajinagar, near Bhasyam Circle", category: "Our Store", emoji: "🏪", tall: true },
+  { caption: "Shelves of unpolished dals and pulses", category: "Our Store", emoji: "🫘" },
+  { caption: "Millets & heirloom rice", category: "Products", emoji: "🌾" },
+  { caption: "Wood-pressed oils", category: "Products", emoji: "🫒", tall: true },
+  { caption: "Freshly ground spices", category: "Products", emoji: "🌶️" },
+  { caption: "Organic jaggery & raw honey", category: "Products", emoji: "🍯" },
+  { caption: "Fields our grains come from", category: "Farms & Sourcing", emoji: "🌱", tall: true },
+  { caption: "Harvest season with partner farmers", category: "Farms & Sourcing", emoji: "🧑‍🌾" },
+  { caption: "Himalayan pink rock salt", category: "Products", emoji: "🧂" },
+  { caption: "Urja Revitalizing bath salts", category: "Products", emoji: "🛁" },
+  { caption: "Customers at our store", category: "Community", emoji: "🤝" },
+  { caption: "Millet awareness day", category: "Community", emoji: "🎉", tall: true },
+];
+
+export type HeroSlide = {
+  /** Should match a product name in PRODUCTS. */
+  name: string;
+  /** Small uppercase line above the headline. */
+  eyebrow: string;
+  /** Headline: first line is highlighted, second line is white. */
+  headline: [string, string];
+  /** Supporting line under the headline. */
+  sub: string;
+  /** Product photo in /public/hero, with its pixel size. */
+  image: string;
+  width: number;
+  height: number;
+};
+
+export const HERO_SLIDES: HeroSlide[] = [
+  {
+    name: "Urja Revitalizing Salt",
+    eyebrow: "Urja Revitalizing Bath Salt",
+    headline: ["from negative", "to positive energy"],
+    sub: "Himalayan pink rock salt, Epsom salt, rose petals and herbs. One soak to reset your day.",
+    image: "/hero/urja-jar.png", width: 1312, height: 1199,
+  },
+  {
+    name: "Urja Revitalizing Salt",
+    eyebrow: "Natural ingredients",
+    headline: ["a little ritual", "for your evenings"],
+    sub: "Blended with rose, chamomile, rosemary and a special essential oil blend.",
+    image: "/hero/urja-still-life.png", width: 1312, height: 1199,
+  },
+  {
+    name: "Urja Revitalizing Salt",
+    eyebrow: "₹650 for 500 g",
+    headline: ["pure, natural", "& made to share"],
+    sub: "Inclusive of all taxes. Two lid colours, the same calming blend.",
+    image: "/hero/urja-collection.png", width: 1312, height: 1199,
+  },
+  {
+    name: "Urja Revitalizing Salt",
+    eyebrow: "Relax & rejuvenate",
+    headline: ["relax the mind,", "rest the body"],
+    sub: "100% natural. Detox, rejuvenate and lift your mood.",
+    image: "/hero/urja-poster.png", width: 1199, height: 1312,
+  },
 ];

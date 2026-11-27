@@ -18,7 +18,7 @@ const GROUPS: { title: string; items: { q: string; a: string }[] }[] = [
       { q: "Are all your products certified organic?", a: "Yes. Sri Maharshi Organics provides 100% certified, authentic organic food — items prepared according to the norms set by an organic certifying body." },
       { q: "What does 'organic' mean at Maharshi Organics?", a: "Our food is prepared and processed without chemical fertilizers, pesticides or chemical preservatives." },
       { q: "What products do you sell?", a: "Millets and grains, unpolished dals, cold-pressed oils, spices, organic jaggery and honey, Himalayan pink rock salt, stone-ground flours, dry fruits and more. Visit the Products page or ask us on WhatsApp for the full list." },
-      { q: "How do I know your products are genuine?", a: "We source only through alliances with people who share our commitment to being genuine, authentic and honest, and we're always happy to explain where a product comes from. See our 'Our Promise' page for tips on spotting real organic food." },
+      { q: "How do I know your products are genuine?", a: "We source only through alliances with people who share our commitment to being genuine, authentic and honest, and we're always happy to explain where a product comes from." },
     ],
   },
   {
@@ -73,13 +73,13 @@ export default function FaqPage() {
           <FadeIn>
             <nav className="hidden space-y-3 lg:block" aria-label="FAQ sections">
               {GROUPS.map((g) => (
-                <a key={g.title} href={`#${g.title.replace(/\W+/g, "-").toLowerCase()}`} className="block text-sm text-ink/55 transition-colors hover:text-leaf-900">
+                <a key={g.title} href={`#${g.title.replace(/\W+/g, "-").toLowerCase()}`} className="block text-sm text-ink/60 transition-colors hover:text-leaf-900">
                   {g.title}
                 </a>
               ))}
             </nav>
             <div className="border-line lg:mt-10 lg:border-t lg:pt-8">
-              <p className="font-display text-xl text-leaf-900">Still have a question?</p>
+              <p className="font-bold text-xl text-leaf-900">Still have a question?</p>
               <p className="mt-2 text-sm text-ink/60">Call us and we&apos;ll answer right away.</p>
               <a href={SITE.phoneHref} className="link-quiet mt-4">{SITE.phoneDisplay}</a>
             </div>
@@ -90,7 +90,7 @@ export default function FaqPage() {
           {GROUPS.map((g) => (
             <FadeIn key={g.title}>
               <div id={g.title.replace(/\W+/g, "-").toLowerCase()} className="scroll-mt-28">
-                <h2 className="mb-6 font-display text-3xl text-leaf-900">{g.title}</h2>
+                <h2 className="mb-6 font-bold text-3xl text-leaf-900">{g.title}</h2>
                 <FaqAccordion items={g.items} />
               </div>
             </FadeIn>

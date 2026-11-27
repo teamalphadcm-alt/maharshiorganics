@@ -7,7 +7,7 @@ export default function CtaBand({ title = "Have a question about a product?", te
       <FadeIn className="container-x flex flex-col gap-8 py-20 md:flex-row md:items-end md:justify-between">
         <div className="max-w-xl">
           <h2 className="heading-lg">{title}</h2>
-          <p className="mt-4 text-ink/65">{text}</p>
+          <p className="mt-4 text-ink/60">{text}</p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-3">
           <a href={waLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">

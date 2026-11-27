@@ -33,16 +33,16 @@ export function Header() {
   useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <header className={`sticky top-0 z-40 border-b bg-cream/95 backdrop-blur-sm transition-colors ${scrolled ? "border-line" : "border-transparent"}`}>
+    <header className={`sticky top-0 z-40 border-b bg-canvas transition-colors ${scrolled ? "border-line" : "border-transparent"}`}>
       <div className="container-x flex h-20 items-center justify-between gap-6">
         <Link href="/" className="flex items-center gap-3" aria-label="Maharshi Organics home">
           <Image src="/logo.png" alt="Maharshi Organics logo" width={40} height={59} className="h-11 w-auto object-contain" priority />
-          <span className="font-display text-xl leading-none text-leaf-900">
-            Maharshi <span className="italic text-leaf-600">Organics</span>
+          <span className="text-xl font-bold leading-none tracking-tight text-accent">
+            Maharshi <span className="font-medium text-leaf-500">Organics</span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 xl:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 xl:flex" aria-label="Primary">
           {NAV.map((item) => {
             const active = pathname === item.href;
             return (
@@ -50,8 +50,8 @@ export function Header() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`whitespace-nowrap text-[13px] tracking-wide transition-colors ${
-                  active ? "text-leaf-900 underline decoration-saffron-500 underline-offset-[10px]" : "text-ink/60 hover:text-leaf-900"
+                className={`whitespace-nowrap rounded-full px-3.5 py-2 text-sm transition-colors duration-200 ${
+                  active ? "bg-mint font-bold text-accent" : "text-surface-dark hover:bg-mint"
                 }`}
               >
                 {item.label}
@@ -61,12 +61,12 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <a href={waLink()} target="_blank" rel="noopener noreferrer" className="btn-primary hidden whitespace-nowrap !px-5 !py-2.5 sm:inline-flex">
+          <a href={waLink()} target="_blank" rel="noopener noreferrer" className="btn-primary hidden whitespace-nowrap !px-5 sm:inline-flex">
             Order on WhatsApp
           </a>
           <button
             onClick={() => setOpen((v) => !v)}
-            className="grid h-10 w-10 place-items-center text-leaf-900 xl:hidden"
+            className="grid h-11 w-11 place-items-center rounded-full text-accent hover:bg-mint xl:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
           >
@@ -82,7 +82,7 @@ export function Header() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="overflow-hidden border-t border-line bg-cream xl:hidden"
+            className="overflow-hidden border-t border-line bg-canvas xl:hidden"
             aria-label="Mobile"
           >
             <ul className="container-x divide-y divide-line py-2">
@@ -91,7 +91,7 @@ export function Header() {
                   <Link
                     href={item.href}
                     aria-current={pathname === item.href ? "page" : undefined}
-                    className={`block py-3.5 font-display text-lg ${pathname === item.href ? "text-leaf-900" : "text-ink/70"}`}
+                    className={`block py-3.5 text-base ${pathname === item.href ? "font-bold text-accent" : "text-surface-dark"}`}
                   >
                     {item.label}
                   </Link>
@@ -116,20 +116,20 @@ export function Header() {
 /* ───────────────────────── Footer ───────────────────────── */
 export function Footer() {
   return (
-    <footer className="bg-leaf-900 text-leaf-100">
+    <footer className="bg-surface-dark text-white">
       <div className="container-x grid gap-12 py-20 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
-          <p className="font-display text-2xl text-white">
-            Maharshi <span className="italic text-leaf-300">Organics</span>
+          <p className="text-2xl font-bold tracking-tight text-white">
+            Maharshi <span className="font-medium text-chip">Organics</span>
           </p>
-          <p className="mt-5 max-w-xs text-sm leading-relaxed text-leaf-100/70">
+          <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/70">
             100% certified, authentic organic food for a healthier life — grown and processed without chemical fertilizers, pesticides or preservatives.
           </p>
         </div>
 
         <div>
-          <h3 className="text-[11px] font-medium uppercase tracking-[0.22em] text-saffron-400">Explore</h3>
-          <ul className="mt-5 space-y-2.5 text-sm text-leaf-100/75">
+          <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-chip">Explore</h3>
+          <ul className="mt-5 space-y-2.5 text-sm text-white/75">
             {NAV.map((n) => (
               <li key={n.href}>
                 <Link href={n.href} className="transition-colors hover:text-white">
@@ -141,8 +141,8 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="text-[11px] font-medium uppercase tracking-[0.22em] text-saffron-400">We stock</h3>
-          <ul className="mt-5 space-y-2.5 text-sm text-leaf-100/75">
+          <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-chip">We stock</h3>
+          <ul className="mt-5 space-y-2.5 text-sm text-white/75">
             {["Millets & Grains", "Pulses & Dals", "Cold-Pressed Oils", "Spices & Masalas", "Jaggery & Honey", "Himalayan Pink Rock Salt", "Bath Salts"].map((c) => (
               <li key={c}>
                 <Link href="/products" className="transition-colors hover:text-white">
@@ -154,16 +154,16 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="text-[11px] font-medium uppercase tracking-[0.22em] text-saffron-400">Visit</h3>
-          <address className="mt-5 space-y-1 text-sm not-italic leading-relaxed text-leaf-100/75">
+          <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-chip">Visit</h3>
+          <address className="mt-5 space-y-1 text-sm not-italic leading-relaxed text-white/75">
             {SITE.addressLines.map((l) => (
               <p key={l}>{l}</p>
             ))}
           </address>
-          <a href={SITE.phoneHref} className="mt-5 block font-display text-xl text-white hover:text-saffron-400">
+          <a href={SITE.phoneHref} className="mt-5 block text-xl font-bold text-white hover:text-chip">
             {SITE.phoneDisplay}
           </a>
-          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-leaf-100/75">
+          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/75">
             <a href={SITE.mapsLink} target="_blank" rel="noopener noreferrer" className="hover:text-white">Directions</a>
             <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-white">Instagram</a>
             <a href={SITE.facebook} target="_blank" rel="noopener noreferrer" className="hover:text-white">Facebook</a>
@@ -171,7 +171,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="container-x flex flex-col justify-between gap-2 py-6 text-xs text-leaf-100/50 md:flex-row">
+        <div className="container-x flex flex-col justify-between gap-2 py-6 text-xs text-white/50 md:flex-row">
           <p>© {new Date().getFullYear()} {SITE.legalName}</p>
           <p>Rajajinagar, Bengaluru</p>
         </div>
@@ -187,7 +187,7 @@ export function FloatingActions() {
       href={waLink()}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-5 right-5 z-50 grid h-12 w-12 place-items-center rounded-full bg-leaf-800 text-white shadow-md transition-colors hover:bg-leaf-900 md:bottom-8 md:right-8"
+      className="fixed bottom-5 right-5 z-50 grid h-14 w-14 place-items-center rounded-full bg-accent text-white shadow-md transition-colors duration-200 hover:bg-accent-hover md:bottom-8 md:right-8"
       aria-label="Chat with Maharshi Organics on WhatsApp"
     >
       <WhatsAppIcon className="h-6 w-6" />

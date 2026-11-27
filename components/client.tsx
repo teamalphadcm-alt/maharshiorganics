@@ -109,7 +109,7 @@ export function ProductBrowser() {
               onClick={() => setActive(c)}
               aria-pressed={active === c}
               className={`shrink-0 pb-1 text-sm transition-colors ${
-                active === c ? "border-b border-leaf-900 text-leaf-900" : "border-b border-transparent text-ink/50 hover:text-leaf-900"
+                active === c ? "border-b border-leaf-900 text-leaf-900" : "border-b border-transparent text-ink/60 hover:text-leaf-900"
               }`}
             >
               {c}
@@ -117,18 +117,18 @@ export function ProductBrowser() {
           ))}
         </div>
         <label className="relative block lg:w-64">
-          <Search className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/35" strokeWidth={1.5} />
+          <Search className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/60" strokeWidth={1.5} />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search products"
-            className="w-full border-0 border-b border-line bg-transparent py-2 pl-7 text-sm outline-none placeholder:text-ink/35 focus:border-leaf-800"
+            className="w-full border-0 border-b border-line bg-transparent py-2 pl-7 text-sm outline-none placeholder:text-ink/60 focus:border-leaf-800"
             aria-label="Search products"
           />
         </label>
       </div>
 
-      <p className="mt-6 text-xs uppercase tracking-[0.2em] text-ink/45">
+      <p className="mt-6 text-xs font-bold uppercase tracking-[0.14em] text-ink/60">
         {list.length} {list.length === 1 ? "product" : "products"}
       </p>
 
@@ -140,7 +140,7 @@ export function ProductBrowser() {
 
       {list.length === 0 && (
         <div className="border border-line bg-white px-6 py-14 text-center">
-          <p className="font-display text-2xl text-leaf-900">Can&apos;t find it here?</p>
+          <p className="font-bold text-2xl text-leaf-900">Can&apos;t find it here?</p>
           <p className="mt-2 text-ink/60">Our store stocks much more than we list online. Ask us directly.</p>
           <a href={waLink(`Hello! Do you have "${query}" in stock?`)} target="_blank" rel="noopener noreferrer" className="btn-primary mt-6">
             Ask on WhatsApp
@@ -161,13 +161,13 @@ export function FaqAccordion({ items }: { items: { q: string; a: string }[] }) {
         return (
           <div key={it.q}>
             <button onClick={() => setOpen(isOpen ? null : i)} className="flex w-full items-center justify-between gap-6 py-5 text-left" aria-expanded={isOpen}>
-              <span className={`font-display text-lg transition-colors ${isOpen ? "text-leaf-900" : "text-ink/80"}`}>{it.q}</span>
-              {isOpen ? <Minus className="h-4 w-4 shrink-0 text-leaf-800" strokeWidth={1.5} /> : <Plus className="h-4 w-4 shrink-0 text-ink/40" strokeWidth={1.5} />}
+              <span className={`font-bold text-lg transition-colors ${isOpen ? "text-leaf-900" : "text-ink/60"}`}>{it.q}</span>
+              {isOpen ? <Minus className="h-4 w-4 shrink-0 text-leaf-800" strokeWidth={1.5} /> : <Plus className="h-4 w-4 shrink-0 text-ink/60" strokeWidth={1.5} />}
             </button>
             <AnimatePresence initial={false}>
               {isOpen && (
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease }}>
-                  <p className="max-w-2xl pb-6 leading-relaxed text-ink/65">{it.a}</p>
+                  <p className="max-w-2xl pb-6 leading-relaxed text-ink/60">{it.a}</p>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -190,8 +190,8 @@ export function ContactForm() {
     window.open(waLink(msg), "_blank", "noopener,noreferrer");
   };
 
-  const field = "w-full rounded-sm border border-line bg-white px-4 py-3 text-sm outline-none transition-colors focus:border-leaf-800";
-  const label = "mb-2 block text-xs uppercase tracking-[0.15em] text-ink/55";
+  const field = "w-full rounded-xl border border-line bg-white px-4 py-3 text-sm outline-none transition-colors focus:border-leaf-800";
+  const label = "mb-2 block text-xs uppercase tracking-[0.15em] text-ink/60";
 
   return (
     <form onSubmit={submit} className="space-y-5">
@@ -222,7 +222,7 @@ export function ContactForm() {
       <button type="submit" className="btn-primary w-full">
         Send via WhatsApp
       </button>
-      <p className="text-center text-xs text-ink/45">Your message opens in WhatsApp — we usually reply quickly during store hours.</p>
+      <p className="text-center text-xs text-ink/60">Your message opens in WhatsApp — we usually reply quickly during store hours.</p>
     </form>
   );
 }

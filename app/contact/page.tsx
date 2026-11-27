@@ -35,8 +35,8 @@ export default function ContactPage() {
                 rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
                 className="group flex h-full flex-col bg-white p-8 transition-colors hover:bg-leaf-50"
               >
-                <p className="text-[11px] uppercase tracking-[0.22em] text-saffron-600">{t}</p>
-                <p className="mt-4 flex-1 font-display text-2xl text-leaf-900">{v}</p>
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-saffron-600">{t}</p>
+                <p className="mt-4 flex-1 font-bold text-2xl text-leaf-900">{v}</p>
                 <span className="mt-6 text-sm font-medium text-leaf-800 underline decoration-leaf-300 underline-offset-[6px] group-hover:decoration-leaf-800">{cta}</span>
               </a>
             </StaggerItem>
@@ -60,16 +60,16 @@ export default function ContactPage() {
           </div>
           <div className="space-y-8">
             <div>
-              <h3 className="text-[11px] uppercase tracking-[0.22em] text-ink/45">Store address</h3>
-              <address className="mt-3 space-y-1 not-italic leading-relaxed text-ink/70">
+              <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-ink/60">Store address</h3>
+              <address className="mt-3 space-y-1 not-italic leading-relaxed text-ink/60">
                 {SITE.addressLines.map((l) => (
                   <p key={l}>{l}</p>
                 ))}
               </address>
             </div>
             <div>
-              <h3 className="text-[11px] uppercase tracking-[0.22em] text-ink/45">Store timings</h3>
-              <p className="mt-3 text-ink/70">Please call ahead to confirm today&apos;s timings.</p>
+              <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-ink/60">Store timings</h3>
+              <p className="mt-3 text-ink/60">Please call ahead to confirm today&apos;s timings.</p>
             </div>
             <div className="flex gap-6 text-sm">
               <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" className="link-quiet">Instagram</a>

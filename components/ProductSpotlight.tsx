@@ -43,12 +43,12 @@ export default function ProductSpotlight({ size = "full" }: { size?: "full" | "c
       {/* Copy */}
       <FadeIn className={compact ? "p-8 md:p-10" : "p-8 md:p-14"}>
         <p className="eyebrow">New Launch · {URJA.type}</p>
-        <h2 className={compact ? "mt-4 font-display text-3xl text-leaf-900 md:text-4xl" : "heading-lg mt-5"}>{URJA.name}</h2>
-        <p className={`font-display italic text-saffron-600 ${compact ? "mt-2 text-lg" : "mt-3 text-xl md:text-2xl"}`}>{URJA.tagline}</p>
+        <h2 className={compact ? "mt-4 font-bold text-3xl text-leaf-900 md:text-4xl" : "heading-lg mt-5"}>{URJA.name}</h2>
+        <p className={`font-medium text-leaf-500 ${compact ? "mt-2 text-lg" : "mt-3 text-xl md:text-2xl"}`}>{URJA.tagline}</p>
 
         <ul className={`grid grid-cols-2 gap-x-6 gap-y-3 ${compact ? "mt-6" : "mt-8"}`}>
           {URJA.benefits.map(({ icon: Icon, label }) => (
-            <li key={label} className="flex items-center gap-2.5 text-sm text-ink/75">
+            <li key={label} className="flex items-center gap-2.5 text-sm text-ink/60">
               <Icon className="h-4 w-4 shrink-0 text-saffron-500" strokeWidth={1.5} />
               {label}
             </li>
@@ -56,10 +56,10 @@ export default function ProductSpotlight({ size = "full" }: { size?: "full" | "c
         </ul>
 
         <div className={compact ? "mt-6" : "mt-10"}>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-ink/45">Ingredients</p>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink/60">Ingredients</p>
           <ul className="mt-3 grid grid-cols-2 border-l border-t border-line">
             {URJA.ingredients.map((ing) => (
-              <li key={ing} className={`border-b border-r border-line text-sm leading-snug text-ink/70 ${compact ? "px-3 py-3" : "px-4 py-4"}`}>
+              <li key={ing} className={`border-b border-r border-line text-sm leading-snug text-ink/60 ${compact ? "px-3 py-3" : "px-4 py-4"}`}>
                 {ing}
               </li>
             ))}
@@ -74,7 +74,7 @@ export default function ProductSpotlight({ size = "full" }: { size?: "full" | "c
             Call to order
           </a>
         </div>
-        <p className="mt-5 text-xs text-ink/45">Marketed by {SITE.name}</p>
+        <p className="mt-5 text-xs text-ink/60">Marketed by {SITE.name}</p>
       </FadeIn>
     </div>
   );

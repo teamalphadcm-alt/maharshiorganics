@@ -1,35 +1,64 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────
-   Design tokens — quiet, natural palette.
-   Token names are kept (leaf / saffron / cream / ink) so every
-   page picks up the same restrained colours.
+   Design tokens — calm botanical system.
+   Forest green (#0e3a13) is the single action / accent colour,
+   pale mint (#f0f7f2) is the page field, DM Sans carries all type,
+   actions are 999px pills, cards are soft (12–18px) and flat.
+
+   Legacy token names (leaf / saffron / earth / cream / ink / line)
+   are kept as aliases so every page picks up the new palette.
    ───────────────────────────────────────────────────────────── */
 @theme {
-  --color-leaf-50: #f3f4ef;
-  --color-leaf-100: #e7e9e1;
-  --color-leaf-200: #d3d7ca;
-  --color-leaf-300: #b5bca9;
-  --color-leaf-400: #8e9881;
-  --color-leaf-500: #67735b;
-  --color-leaf-600: #435439;
-  --color-leaf-700: #36462f;
-  --color-leaf-800: #2b3826;
-  --color-leaf-900: #1f2a1c;
+  /* Core brand tokens */
+  --color-accent: #0e3a13;        /* primary action + key titles */
+  --color-accent-hover: #176326;  /* hover fill for actions only */
+  --color-canvas: #ffffff;        /* cards, drawers, inputs, header */
+  --color-mint: #f0f7f2;          /* page field + soft chip fill */
+  --color-chip: #d6e4db;          /* tertiary pill fill */
+  --color-surface-dark: #213d32;  /* footer band only */
+  --color-glow: #d4ef6a;          /* hero headline highlight on dark green */
 
-  /* muted gold accent (used sparingly) */
-  --color-saffron-400: #cdb084;
-  --color-saffron-500: #ad8b55;
-  --color-saffron-600: #8c6c3b;
+  /* Legacy aliases → mapped onto the brand palette.
+     In-between steps are tints of surface-dark (#213d32) on white. */
+  --color-leaf-50: #f0f7f2;
+  --color-leaf-100: #d6e4db;
+  --color-leaf-200: color-mix(in srgb, #213d32 22%, #ffffff);
+  --color-leaf-300: color-mix(in srgb, #213d32 40%, #ffffff);
+  --color-leaf-400: color-mix(in srgb, #213d32 60%, #ffffff);
+  --color-leaf-500: #176326;
+  --color-leaf-600: #0e3a13;
+  --color-leaf-700: #0e3a13;
+  --color-leaf-800: #0e3a13;
+  --color-leaf-900: #0e3a13;
 
-  --color-earth-500: #8a5a2e;
-  --color-earth-700: #5b3a1c;
-  --color-cream: #f8f6f0;
-  --color-ink: #1d211b;
-  --color-line: #e2dfd5;
+  /* No second chromatic hue in this system — "saffron" folds into green. */
+  --color-saffron-400: #d6e4db;
+  --color-saffron-500: #176326;
+  --color-saffron-600: #176326;
+  --color-earth-500: #176326;
+  --color-earth-700: #0e3a13;
 
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --color-cream: #f0f7f2;
+  --color-ink: #000000;
+  --color-line: rgba(23, 60, 49, 0.14);
+
+  --font-display: "DM Sans", sans-serif;
+  --font-sans: "DM Sans", sans-serif;
+
+  /* Radius scale: media 12 · card 14 · row 18 · pill 999 */
+  --radius-sm: 12px;
+  --radius-md: 12px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-3xl: 18px;
+
+  /* Flat by default; the single overlay shadow is reserved for floating layers. */
+  --shadow-sm: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-md: 0px 4px 20px rgb(0 0 0 / 0.15);
 }
 
 html {
@@ -37,7 +66,7 @@ html {
 }
 
 body {
-  background: var(--color-cream);
+  background: var(--color-mint);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -47,87 +76,81 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.015em;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 ::selection {
-  background: var(--color-leaf-200);
+  background: var(--color-chip);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
 /* ───────────────────────── Shared building blocks ───────────────────────── */
 @layer components {
   .container-x {
-    @apply mx-auto w-full max-w-6xl px-6 md:px-8;
+    @apply mx-auto w-full max-w-6xl px-4 md:px-8;
   }
   .section {
-    @apply py-20 md:py-28;
+    @apply py-16 md:py-24;
   }
+  /* Uppercase tracked label — 12px / 700 / 1.68px tracking */
   .eyebrow {
-    @apply text-[11px] font-medium uppercase tracking-[0.22em] text-saffron-600;
+    @apply text-xs font-bold uppercase tracking-[0.14em] text-accent;
   }
   .heading-xl {
-    @apply font-display text-[2.6rem] leading-[1.08] text-leaf-900 md:text-6xl;
+    @apply text-[2.5rem] font-bold leading-[1.08] text-accent md:text-6xl;
   }
   .heading-lg {
-    @apply font-display text-3xl leading-[1.15] text-leaf-900 md:text-[2.6rem];
+    @apply text-3xl font-bold leading-[1.15] text-accent md:text-[2.5rem];
   }
   .lead {
-    @apply text-lg leading-relaxed text-ink/70;
+    @apply text-lg leading-relaxed text-ink/60;
   }
+
+  /* Filled pill — the one primary action per row */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-sm bg-leaf-800 px-6 py-3.5 text-sm font-medium text-white transition-colors hover:bg-leaf-900;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-accent bg-accent px-6 text-sm font-bold text-white transition-colors duration-200 hover:border-accent-hover hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50;
   }
+  /* Translucent pill — the alternative action next to a primary */
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-sm border border-leaf-800/25 px-6 py-3.5 text-sm font-medium text-leaf-900 transition-colors hover:border-leaf-800;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-transparent bg-[color-mix(in_srgb,var(--color-surface-dark)_7%,transparent)] px-6 text-sm font-bold text-ink transition-colors duration-200 hover:bg-[color-mix(in_srgb,var(--color-surface-dark)_13%,transparent)] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .link-quiet {
-    @apply inline-flex items-center gap-1.5 text-sm font-medium text-leaf-800 underline decoration-leaf-300 underline-offset-[6px] transition-colors hover:decoration-leaf-800;
+    @apply inline-flex items-center gap-1.5 text-sm font-bold text-accent underline decoration-leaf-300 underline-offset-[6px] transition-colors duration-200 hover:decoration-accent;
+  }
+
+  /* Flat card — hairline border, no resting shadow */
+  .card {
+    @apply rounded-2xl border border-line bg-canvas;
+  }
+  /* Small pill chip on mint */
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-line bg-canvas px-4 py-2 text-sm font-medium text-accent;
+  }
+  /* Uppercase tracked proof strip */
+  .promo-strip {
+    @apply text-xs font-bold uppercase tracking-[0.14em] text-ink;
   }
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Classic theme — used only by the home page (app/page.tsx).
-   Restores the original bright palette and decorative styles
-   inside a `.theme-classic` wrapper; other pages are unaffected.
-   ───────────────────────────────────────────────────────────── */
-.theme-classic {
-  --color-leaf-50: #f2f9ec;
-  --color-leaf-100: #e1f1d3;
-  --color-leaf-200: #c3e3a7;
-  --color-leaf-400: #7fc04a;
-  --color-leaf-500: #4fa52f;
-  --color-leaf-600: #2f8f2f;
-  --color-leaf-700: #23722a;
-  --color-leaf-800: #1d5a24;
-  --color-leaf-900: #153f1b;
-  --color-saffron-400: #f39a4f;
-  --color-saffron-500: #e8742a;
-  --color-saffron-600: #c95c18;
-  --color-cream: #fbf8f0;
-  --color-ink: #1d2a1f;
-  background-color: var(--color-cream);
-  color: var(--color-ink);
-}
-.theme-classic :is(h1, h2, h3, h4) {
-  letter-spacing: -0.01em;
-}
-
-.leaf-pattern {
-  background-image: radial-gradient(circle at 20% 20%, rgba(127, 192, 74, 0.18) 0, transparent 40%),
-    radial-gradient(circle at 80% 0%, rgba(232, 116, 42, 0.14) 0, transparent 35%),
-    radial-gradient(circle at 90% 90%, rgba(47, 143, 47, 0.14) 0, transparent 40%);
-}
-
-.grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
+/* Faint 1px line-grid texture (4% surface-dark) — ambient only, never amplify. */
+.grid-texture {
+  background-image: linear-gradient(rgba(33, 61, 50, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(33, 61, 50, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 @keyframes marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
-.marquee {
-  animation: marquee 30s linear infinite;
+@media (prefers-reduced-motion: no-preference) {
+  .marquee {
+    animation: marquee 40s linear infinite;
+  }
 }
