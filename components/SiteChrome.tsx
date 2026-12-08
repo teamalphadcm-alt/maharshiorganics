@@ -32,13 +32,23 @@ export function Header() {
 
   useEffect(() => setOpen(false), [pathname]);
 
+  // Homepage: the header floats transparently over the hero until the page is scrolled.
+  // The negative bottom margin lets the hero start underneath it. Other pages are unchanged.
+  const transparentTop = pathname === "/" && !scrolled;
+  const light = transparentTop && !open;
+
+  if (pathname?.startsWith("/admin")) return null;
   return (
-    <header className={`sticky top-0 z-40 border-b bg-canvas transition-colors ${scrolled ? "border-line" : "border-transparent"}`}>
+    <header
+      className={`sticky top-0 z-40 border-b transition-[background-color,border-color] duration-300 ${
+        transparentTop ? "-mb-[calc(5rem+1px)] border-transparent" : "border-line"
+      } ${light ? "bg-transparent" : "bg-canvas"}`}
+    >
       <div className="container-x flex h-20 items-center justify-between gap-6">
         <Link href="/" className="flex items-center gap-3" aria-label="Maharshi Organics home">
           <Image src="/logo.png" alt="Maharshi Organics logo" width={40} height={59} className="h-11 w-auto object-contain" priority />
-          <span className="text-xl font-bold leading-none tracking-tight text-accent">
-            Maharshi <span className="font-medium text-leaf-500">Organics</span>
+          <span className={`text-xl font-bold leading-none tracking-tight ${light ? "text-white" : "text-accent"}`}>
+            Maharshi <span className={`font-medium ${light ? "text-glow" : "text-leaf-500"}`}>Organics</span>
           </span>
         </Link>
 
@@ -51,7 +61,13 @@ export function Header() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={`whitespace-nowrap rounded-full px-3.5 py-2 text-sm transition-colors duration-200 ${
-                  active ? "bg-mint font-bold text-accent" : "text-surface-dark hover:bg-mint"
+                  light
+                    ? active
+                      ? "bg-white/20 font-bold text-white"
+                      : "text-white/90 hover:bg-white/15 hover:text-white"
+                    : active
+                      ? "bg-mint font-bold text-accent"
+                      : "text-surface-dark hover:bg-mint"
                 }`}
               >
                 {item.label}
@@ -61,12 +77,17 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <a href={waLink()} target="_blank" rel="noopener noreferrer" className="btn-primary hidden whitespace-nowrap !px-5 sm:inline-flex">
+          <a
+            href={waLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`btn-primary hidden whitespace-nowrap !px-5 sm:inline-flex ${light ? "!border-white !bg-white !text-accent hover:!bg-chip" : ""}`}
+          >
             Order on WhatsApp
           </a>
           <button
             onClick={() => setOpen((v) => !v)}
-            className="grid h-11 w-11 place-items-center rounded-full text-accent hover:bg-mint xl:hidden"
+            className={`grid h-11 w-11 place-items-center rounded-full xl:hidden ${light ? "text-white hover:bg-white/15" : "text-accent hover:bg-mint"}`}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
           >
@@ -113,8 +134,31 @@ export function Header() {
   );
 }
 
+/* ───────────────────────── Builder credit ───────────────────────── */
+export function BuiltByBadge() {
+  return (
+    <a
+      href="https://www.sathyaenterprisesdigital.com/"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/5 py-1.5 pl-1.5 pr-5 transition-colors duration-300 hover:border-white/30 hover:bg-white/10"
+      aria-label="Designed and built by Sathya Enterprises Digital (opens in a new tab)"
+    >
+      <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-white">
+        <Image src="/brand/sathya-enterprises-logo.png" alt="" fill sizes="40px" className="object-cover" />
+      </span>
+      <span className="flex flex-col leading-tight">
+        <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-white/55">Designed &amp; built by</span>
+        <span className="text-sm font-semibold text-white transition-colors group-hover:text-chip">Sathya Enterprises Digital</span>
+      </span>
+    </a>
+  );
+}
+
 /* ───────────────────────── Footer ───────────────────────── */
 export function Footer() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/admin")) return null;
   return (
     <footer className="bg-surface-dark text-white">
       <div className="container-x grid gap-12 py-20 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
@@ -143,7 +187,7 @@ export function Footer() {
         <div>
           <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-chip">We stock</h3>
           <ul className="mt-5 space-y-2.5 text-sm text-white/75">
-            {["Millets & Grains", "Pulses & Dals", "Cold-Pressed Oils", "Spices & Masalas", "Jaggery & Honey", "Himalayan Pink Rock Salt", "Bath Salts"].map((c) => (
+            {["Millets & Grains", "Pulses & Dals", "Cold-Pressed Oils", "Spices & Masalas", "Organic Jaggery", "Himalayan Pink Rock Salt", "Bath Salts"].map((c) => (
               <li key={c}>
                 <Link href="/products" className="transition-colors hover:text-white">
                   {c}
@@ -171,9 +215,9 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="container-x flex flex-col justify-between gap-2 py-6 text-xs text-white/50 md:flex-row">
+        <div className="container-x flex flex-col items-center justify-between gap-5 py-6 text-xs text-white/50 md:flex-row">
           <p>© {new Date().getFullYear()} {SITE.legalName}</p>
-          <p>Rajajinagar, Bengaluru</p>
+          <BuiltByBadge />
         </div>
       </div>
     </footer>
@@ -182,6 +226,8 @@ export function Footer() {
 
 /* ───────────────────────── Floating WhatsApp ───────────────────────── */
 export function FloatingActions() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/admin")) return null;
   return (
     <a
       href={waLink()}

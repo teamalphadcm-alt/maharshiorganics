@@ -7,7 +7,7 @@ const URJA = {
   name: "Urja Revitalizing Salt",
   type: "Artisanal Bath Salts",
   tagline: "From Negative to Positive Energy",
-  image: "/products/urja-revitalizing-salt.png",
+  image: "/hero/urja-jar.png",
   benefits: [
     { icon: Leaf, label: "100% Natural" },
     { icon: Flower2, label: "Relaxes Mind & Body" },

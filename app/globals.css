@@ -1,49 +1,50 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────
-   Design tokens — calm botanical system.
-   Forest green (#0e3a13) is the single action / accent colour,
-   pale mint (#f0f7f2) is the page field, DM Sans carries all type,
-   actions are 999px pills, cards are soft (12–18px) and flat.
+   Design tokens — warm botanical system.
+   Warm ivory is the card surface, cream is the page field, sage is the
+   soft accent, deep olive is the single action / title colour, and
+   muted earth tones carry icons and details. Serif display type gives
+   headings an editorial voice; DM Sans carries body and UI text.
 
    Legacy token names (leaf / saffron / earth / cream / ink / line)
-   are kept as aliases so every page picks up the new palette.
+   are kept as aliases so every page picks up the palette.
    ───────────────────────────────────────────────────────────── */
 @theme {
   /* Core brand tokens */
-  --color-accent: #0e3a13;        /* primary action + key titles */
-  --color-accent-hover: #176326;  /* hover fill for actions only */
-  --color-canvas: #ffffff;        /* cards, drawers, inputs, header */
-  --color-mint: #f0f7f2;          /* page field + soft chip fill */
-  --color-chip: #d6e4db;          /* tertiary pill fill */
-  --color-surface-dark: #213d32;  /* footer band only */
-  --color-glow: #d4ef6a;          /* hero headline highlight on dark green */
+  --color-accent: #3b4a2f;        /* deep olive — primary action + key titles */
+  --color-accent-hover: #4d5f3d;  /* hover fill for actions only */
+  --color-canvas: #fffdf8;        /* warm ivory — cards, drawers, inputs, header */
+  --color-mint: #f6f1e7;          /* cream — page field + soft chip fill */
+  --color-chip: #e3e8d6;          /* sage tint — tertiary pill fill */
+  --color-surface-dark: #2c3626;  /* footer band only */
+  --color-glow: #ead9a8;          /* soft wheat highlight on dark photography */
+  --color-sage: #8a9a7b;          /* sage — secondary accents */
+  --color-clay: #a87c4f;          /* muted earth — icons and details */
 
-  /* Legacy aliases → mapped onto the brand palette.
-     In-between steps are tints of surface-dark (#213d32) on white. */
-  --color-leaf-50: #f0f7f2;
-  --color-leaf-100: #d6e4db;
-  --color-leaf-200: color-mix(in srgb, #213d32 22%, #ffffff);
-  --color-leaf-300: color-mix(in srgb, #213d32 40%, #ffffff);
-  --color-leaf-400: color-mix(in srgb, #213d32 60%, #ffffff);
-  --color-leaf-500: #176326;
-  --color-leaf-600: #0e3a13;
-  --color-leaf-700: #0e3a13;
-  --color-leaf-800: #0e3a13;
-  --color-leaf-900: #0e3a13;
+  /* Legacy aliases → mapped onto the brand palette. */
+  --color-leaf-50: #f6f1e7;
+  --color-leaf-100: #e3e8d6;
+  --color-leaf-200: color-mix(in srgb, #2c3626 22%, #ffffff);
+  --color-leaf-300: color-mix(in srgb, #2c3626 40%, #ffffff);
+  --color-leaf-400: color-mix(in srgb, #2c3626 60%, #ffffff);
+  --color-leaf-500: #6f8160;
+  --color-leaf-600: #3b4a2f;
+  --color-leaf-700: #3b4a2f;
+  --color-leaf-800: #3b4a2f;
+  --color-leaf-900: #3b4a2f;
 
-  /* No second chromatic hue in this system — "saffron" folds into green. */
-  --color-saffron-400: #d6e4db;
-  --color-saffron-500: #176326;
-  --color-saffron-600: #176326;
-  --color-earth-500: #176326;
-  --color-earth-700: #0e3a13;
+  --color-saffron-400: #e3e8d6;
+  --color-saffron-500: #a87c4f;
+  --color-saffron-600: #8e6539;
+  --color-earth-500: #8a7a5c;
+  --color-earth-700: #5c4f36;
 
-  --color-cream: #f0f7f2;
-  --color-ink: #000000;
-  --color-line: rgba(23, 60, 49, 0.14);
+  --color-cream: #f6f1e7;
+  --color-ink: #1f2619;
+  --color-line: rgba(60, 68, 44, 0.15);
 
-  --font-display: "DM Sans", sans-serif;
+  --font-display: "Cormorant Garamond", "Times New Roman", serif;
   --font-sans: "DM Sans", sans-serif;
 
   /* Radius scale: media 12 · card 14 · row 18 · pill 999 */
@@ -59,6 +60,7 @@
   --shadow-lg: 0 0 #0000;
   --shadow-xl: 0 0 #0000;
   --shadow-md: 0px 4px 20px rgb(0 0 0 / 0.15);
+  --shadow-soft: 0 18px 40px -22px rgb(44 54 38 / 0.35);
 }
 
 html {
@@ -108,6 +110,10 @@ h4 {
   .heading-lg {
     @apply text-3xl font-bold leading-[1.15] text-accent md:text-[2.5rem];
   }
+  /* Editorial serif heading — used on the homepage for a premium voice. */
+  .display-lg {
+    @apply font-display text-4xl font-medium leading-[1.05] tracking-normal text-accent md:text-5xl xl:text-6xl;
+  }
   .lead {
     @apply text-lg leading-relaxed text-ink/60;
   }
@@ -140,8 +146,8 @@ h4 {
 
 /* Faint 1px line-grid texture (4% surface-dark) — ambient only, never amplify. */
 .grid-texture {
-  background-image: linear-gradient(rgba(33, 61, 50, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(33, 61, 50, 0.04) 1px, transparent 1px);
+  background-image: linear-gradient(rgba(44, 54, 38, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(44, 54, 38, 0.04) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 
@@ -152,5 +158,17 @@ h4 {
 @media (prefers-reduced-motion: no-preference) {
   .marquee {
     animation: marquee 40s linear infinite;
+  }
+}
+/* Pause scrolling strips while hovered so offers can be read. */
+.group:hover .marquee {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }

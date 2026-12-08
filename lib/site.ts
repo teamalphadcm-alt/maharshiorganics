@@ -104,7 +104,7 @@ export const PRODUCTS: Product[] = [
   { name: "Almonds", category: "Dry Fruits & Nuts", emoji: "🌰", desc: "Crunchy, wholesome almonds for everyday snacking.", tags: ["Naturally dried"] },
   { name: "Cashews", category: "Dry Fruits & Nuts", emoji: "🥜", desc: "Creamy whole cashews, carefully sourced.", tags: ["Whole"] },
   { name: "Black Raisins", category: "Dry Fruits & Nuts", emoji: "🍇", desc: "Sun-dried seedless raisins with no sulphur treatment.", tags: ["Sun-dried"] },
-  { name: "Urja Revitalizing Salt", category: "Wellness & Bath", emoji: "🛁", desc: "Artisanal bath salts with Himalayan pink rock salt, Epsom salt, rose & chamomile petals, herbs and a special essential oil blend.", tags: ["100% Natural", "Bath Salt"], featured: true, image: "/products/urja-revitalizing-salt.png" },
+  { name: "Urja Revitalizing Salt", category: "Wellness & Bath", emoji: "🛁", desc: "Artisanal bath salts with Himalayan pink rock salt, Epsom salt, rose & chamomile petals, herbs and a special essential oil blend.", tags: ["100% Natural", "Bath Salt"], featured: true, image: "/hero/urja-jar.png" },
 ];
 
 export type GalleryCategory = "Our Store" | "Products" | "Farms & Sourcing" | "Community";
@@ -157,27 +157,86 @@ export const HERO_SLIDES: HeroSlide[] = [
     eyebrow: "Urja Revitalizing Bath Salt",
     headline: ["from negative", "to positive energy"],
     sub: "Himalayan pink rock salt, Epsom salt, rose petals and herbs. One soak to reset your day.",
-    image: "/hero/urja-jar.png", width: 1312, height: 1199,
+    image: "/hero/hero-bath-jar.png", width: 1753, height: 897,
   },
   {
     name: "Urja Revitalizing Salt",
     eyebrow: "Natural ingredients",
     headline: ["a little ritual", "for your evenings"],
     sub: "Blended with rose, chamomile, rosemary and a special essential oil blend.",
-    image: "/hero/urja-still-life.png", width: 1312, height: 1199,
+    image: "/hero/hero-foot-bath.png", width: 1679, height: 937,
   },
   {
     name: "Urja Revitalizing Salt",
-    eyebrow: "₹650 for 500 g",
-    headline: ["pure, natural", "& made to share"],
-    sub: "Inclusive of all taxes. Two lid colours, the same calming blend.",
-    image: "/hero/urja-collection.png", width: 1312, height: 1199,
+    eyebrow: "Urja Revitalizing Bath Salt",
+    headline: ["rose petals", "and Himalayan salt"],
+    sub: "Himalayan pink rock salt, Epsom salt, dried rose petals and herbs, in a 500 g jar.",
+    image: "/hero/hero-urja-rose.png", width: 1753, height: 897,
+  },
+];
+
+/* ───────────────────────── Homepage content ─────────────────────────
+   Only facts taken from the product label and existing site copy.
+   Add real customer reviews to TESTIMONIALS — the carousel appears
+   automatically once it has entries. Never add placeholder quotes.      */
+
+export const ANNOUNCEMENTS = [
+  "Certified organic food, no chemicals, no preservatives",
+  "Urja Revitalizing Bath Salt · ₹650 for 500 g, inclusive of all taxes",
+  "Order on WhatsApp · Rajajinagar, Bengaluru",
+];
+
+export const FEATURED_SALT = {
+  name: "Urja Revitalizing Bath Salt",
+  type: "Artisanal Bath Salt",
+  tagline: "From Negative to Positive Energy",
+  price: "₹650",
+  size: "500 g",
+  priceNote: "Inclusive of all taxes",
+  lidColours: ["Blue", "Plum"],
+  benefits: ["100% Natural", "Relax Mind & Body", "Detox & Rejuvenate", "Mood Upliftment"],
+  ingredients: [
+    "Himalayan Pink Rock Salt",
+    "Epsom Salt",
+    "Dried Flower Petals (Rose, Chamomile) & Herbs",
+    "Rosemary",
+    "Essential Special Blend Oil",
+  ],
+  orderMessage: "Hello Maharshi Organics! I'd like to order Urja Revitalizing Bath Salt (500 g, ₹650).",
+  bundleMessage: "Hello Maharshi Organics! I'd like to know about bundle options for Urja Revitalizing Bath Salt.",
+};
+
+export type Testimonial = { quote: string; name: string; place?: string };
+
+/** Customer reviews. Intentionally empty until real, approved reviews are added. */
+export const TESTIMONIALS: Testimonial[] = [];
+
+export const HOME_FAQS: { q: string; a: string }[] = [
+  {
+    q: "Are your products certified organic?",
+    a: "Yes. Sri Maharshi Organics provides 100% certified, authentic organic food, prepared according to the norms set by an organic certifying body.",
   },
   {
-    name: "Urja Revitalizing Salt",
-    eyebrow: "Relax & rejuvenate",
-    headline: ["relax the mind,", "rest the body"],
-    sub: "100% natural. Detox, rejuvenate and lift your mood.",
-    image: "/hero/urja-poster.png", width: 1199, height: 1312,
+    q: "What is in Urja Revitalizing Bath Salt?",
+    a: "Himalayan pink rock salt, Epsom salt, dried flower petals (rose, chamomile) and herbs, rosemary and a special essential blend oil. All ingredients are listed on the jar label.",
   },
+  {
+    q: "How can I order?",
+    a: `Send your order on WhatsApp, or call ${SITE.phoneDisplay}. You can also visit our store in Rajajinagar.`,
+  },
+  {
+    q: "Do you deliver?",
+    a: "Please call or WhatsApp us to check delivery options for your area in Bengaluru.",
+  },
+  {
+    q: "Where is your store?",
+    a: `${SITE.addressLines.join(", ")}. We're near Bhasyam Circle, right next to A2B.`,
+  },
+];
+
+export const TRUST_POINTS = [
+  { title: "100% Certified", text: "Every product meets the norms of an organic certifying body." },
+  { title: "Zero Chemicals", text: "No chemical fertilizers, pesticides or synthetic inputs." },
+  { title: "No Preservatives", text: "Nothing artificial added during processing or packing." },
+  { title: "Ethically Sourced", text: "Partnerships with farmers who share our honesty." },
 ];
