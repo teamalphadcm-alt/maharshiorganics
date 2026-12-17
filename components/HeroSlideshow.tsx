@@ -11,12 +11,7 @@ import { WhatsAppIcon } from "@/components/SiteChrome";
 const INTERVAL = 6000;
 const ease = [0.22, 1, 0.36, 1] as const;
 
-/**
- * Hero banner. On phones the photograph is full-bleed with centred text over a dark scrim at the bottom,
- * as in the reference designs. From md up the text sits on the left; on pale photographs it is burgundy
- * and sits in a soft ivory panel. Slides stack in one grid cell so the height never jumps.
- * Autoplay pauses on hover or focus. Arrows and dots are keyboard accessible.
- */
+
 export default function HeroSlideshow() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
