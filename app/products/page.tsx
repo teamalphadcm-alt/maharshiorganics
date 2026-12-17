@@ -7,6 +7,9 @@ import ShopGrid from "@/components/shop/ShopGrid";
 import { listStorefrontProducts } from "@/lib/server/storefront";
 import { PRODUCTS, SITE, waLink } from "@/lib/site";
 
+// Reads the product catalogue, so render per request (the build has no database access).
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Organic Products — Millets, Oils, Dals, Spices & More",
   description:
