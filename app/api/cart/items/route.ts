@@ -34,7 +34,7 @@ export const POST = route(async (req) => {
     update: { quantity },
   });
 
-  const res = ok(await cartView({ ...ctx, guestToken: newGuestToken ?? ctx.guestToken }, auth?.email));
+  const res = ok(await cartView({ ...ctx, guestToken: newGuestToken ?? ctx.guestToken }, (auth?.email ?? undefined)));
   if (newGuestToken) setGuestCartCookie(res, newGuestToken);
   return res;
 });

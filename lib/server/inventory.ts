@@ -94,6 +94,7 @@ export async function alertLowStock(variantIds: string[]): Promise<void> {
   const admins = await db.user.findMany({ where: { role: { in: ["ADMIN", "SUPER_ADMIN"] } }, select: { email: true } });
   for (const v of variants) {
     for (const admin of admins) {
+      if (!admin.email) continue;
       await notify("low_stock_admin", admin.email, {
         productName: `${v.product.name} (${v.title})`,
         sku: v.sku,

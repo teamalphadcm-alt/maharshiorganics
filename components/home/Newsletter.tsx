@@ -33,8 +33,8 @@ export default function Newsletter() {
   }
 
   return (
-    <section className="container-x pb-24 md:pb-32" aria-labelledby="newsletter">
-      <FadeIn className="grid items-center gap-10 rounded-3xl bg-chip px-7 py-12 md:grid-cols-2 md:px-14 md:py-16">
+    <section className="container-x pb-16 md:pb-32" aria-labelledby="newsletter">
+      <FadeIn className="grid items-center gap-8 rounded-3xl bg-chip px-5 py-10 sm:px-7 sm:py-12 md:grid-cols-2 md:gap-10 md:px-14 md:py-16">
         <div>
           <p className="eyebrow">Newsletter</p>
           <h2 id="newsletter" className="display-lg mt-4">Stay close to natural living.</h2>

@@ -1,29 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-describe("password policy", () => {
-  let passwordPolicyError: (p: string) => string | null;
-  beforeAll(async () => {
-    ({ passwordPolicyError } = await import("@/lib/server/auth"));
-  });
-
-  it("requires at least 8 characters", () => {
-    expect(passwordPolicyError("abc123")).not.toBeNull();
-  });
-
-  it("requires a letter and a number", () => {
-    expect(passwordPolicyError("abcdefgh")).toMatch(/letter and one number/);
-    expect(passwordPolicyError("12345678")).toMatch(/letter and one number/);
-  });
-
-  it("accepts a password that meets the policy", () => {
-    expect(passwordPolicyError("organic2026")).toBeNull();
-  });
-
-  it("rejects passwords over 128 characters", () => {
-    expect(passwordPolicyError("a1" + "x".repeat(200))).toMatch(/too long/);
-  });
-});
-
 describe("unsubscribe tokens", () => {
   beforeAll(() => {
     process.env.JWT_SECRET = "unit-test-secret-at-least-32-characters-long";

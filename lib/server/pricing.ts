@@ -3,7 +3,8 @@ import { db } from "@/lib/server/db";
 import { effectivePrice, availableQty } from "@/lib/server/products";
 import { taxIncluded } from "@/lib/server/money";
 import { applyCoupon, bestAutomaticCoupon, type CouponContext } from "@/lib/server/coupons";
-import { shippingConfig, shippingFor } from "@/lib/server/settings";
+import { cartWeightKg } from "@/lib/shipping";
+import { quoteDelivery } from "@/lib/server/shipping-quote";
 
 export type LineInput = { variantId: string; quantity: number };
 
@@ -16,6 +17,8 @@ export type PricedLine = {
   mrpPaise: number;
   unitPaise: number;
   taxRateBps: number;
+  /** Packed weight of one unit, or null when not captured yet. */
+  weightGrams: number | null;
   quantity: number;
   grossPaise: number;
   discountPaise: number;
@@ -37,6 +40,10 @@ export type CartSummary = {
   taxPaise: number;
   shippingPaise: number;
   totalPaise: number;
+  /** False until a delivery pincode has been checked; the shipping figure is then not yet known. */
+  shippingQuoted: boolean;
+  /** Courier's estimated delivery time, when Shiprocket provided one. */
+  etaDays: number | null;
 };
 
 /** Loads current prices and stock for the lines. The client's view of price is never used. */
@@ -73,6 +80,7 @@ export async function priceLines(lines: LineInput[]): Promise<{ priced: PricedLi
       mrpPaise: price.basePaise,
       unitPaise: price.unitPaise,
       taxRateBps: v.product.taxRateBps,
+      weightGrams: v.weightGrams,
       quantity: line.quantity,
       grossPaise: gross,
       discountPaise: 0,
@@ -89,7 +97,10 @@ export async function priceLines(lines: LineInput[]): Promise<{ priced: PricedLi
  * Full cart summary: prices, the coupon (requested or automatic), tax and shipping.
  * Prices include GST, so the tax figure is the portion of the total that is tax.
  */
-export async function summarise(lines: LineInput[], couponCode: string | null, ctx: CouponContext): Promise<CartSummary> {
+export type DeliveryRequest = { pincode: string; cod: boolean };
+export type SummaryContext = CouponContext & { delivery?: DeliveryRequest };
+
+export async function summarise(lines: LineInput[], couponCode: string | null, ctx: SummaryContext): Promise<CartSummary> {
   const { priced, issues } = await priceLines(lines);
   let discountTotal = 0;
   let appliedCode: string | null = null;
@@ -128,7 +139,31 @@ export async function summarise(lines: LineInput[], couponCode: string | null, c
     tax += line.taxPaise;
   }
 
-  const shipping = priced.length ? shippingFor(net, await shippingConfig()) : 0;
+  // Delivery is only priced once a pincode is known. Without one the cart shows the charge as pending.
+  let shipping = 0;
+  let shippingQuoted = false;
+  let etaDays: number | null = null;
+  if (priced.length && ctx.delivery) {
+    try {
+      const quote = await quoteDelivery({
+        netPaise: net,
+        pincode: ctx.delivery.pincode,
+        weightKg: cartWeightKg(priced.map((l) => ({ weightGrams: l.weightGrams, quantity: l.quantity }))),
+        cod: ctx.delivery.cod,
+      });
+      if (!quote.serviceable) {
+        issues.push({ variantId: null, message: `We do not deliver to pincode ${ctx.delivery.pincode} yet` });
+      } else {
+        shipping = quote.paise;
+        shippingQuoted = true;
+        etaDays = quote.etaDays;
+      }
+    } catch {
+      // Reported as an issue, so checkout cannot continue with a missing delivery charge.
+      issues.push({ variantId: null, message: "We could not check delivery to this pincode right now. Please try again in a moment." });
+    }
+  }
+
   return {
     lines: priced,
     issues,
@@ -138,6 +173,8 @@ export async function summarise(lines: LineInput[], couponCode: string | null, c
     discountPaise: discountTotal,
     taxPaise: tax,
     shippingPaise: shipping,
+    shippingQuoted,
+    etaDays,
     totalPaise: net + shipping,
   };
 }

@@ -1,6 +1,6 @@
 import "server-only";
 import { findCart, type CartCtx } from "@/lib/server/cart";
-import { summarise, type CartSummary } from "@/lib/server/pricing";
+import { summarise, type CartSummary, type DeliveryRequest } from "@/lib/server/pricing";
 
 export type CartView = {
   itemCount: number;
@@ -12,14 +12,16 @@ export type CartView = {
   discountPaise: number;
   taxPaise: number;
   shippingPaise: number;
+  shippingQuoted: boolean;
+  etaDays: number | null;
   totalPaise: number;
 };
 
 /** The cart as the browser should display it. Prices and stock are always read from the database. */
-export async function cartView(ctx: CartCtx, email?: string): Promise<CartView> {
+export async function cartView(ctx: CartCtx, email?: string, delivery?: DeliveryRequest): Promise<CartView> {
   const cart = await findCart(ctx);
   const lines = (cart?.items ?? []).map((i) => ({ variantId: i.variantId, quantity: i.quantity }));
-  const s = await summarise(lines, cart?.couponCode ?? null, { userId: ctx.userId, email });
+  const s = await summarise(lines, cart?.couponCode ?? null, { userId: ctx.userId, email, delivery });
   return {
     itemCount: lines.reduce((n, l) => n + l.quantity, 0),
     couponCode: s.couponCode,
@@ -30,6 +32,8 @@ export async function cartView(ctx: CartCtx, email?: string): Promise<CartView> 
     discountPaise: s.discountPaise,
     taxPaise: s.taxPaise,
     shippingPaise: s.shippingPaise,
+    shippingQuoted: s.shippingQuoted,
+    etaDays: s.etaDays,
     totalPaise: s.totalPaise,
   };
 }

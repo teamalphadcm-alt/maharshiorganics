@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { api } from "@/lib/client/api";
+import SignOutButton from "@/components/account/SignOutButton";
 
-type Props = { name: string; email: string; role: string };
+type Props = { name: string; email: string | null; role: string };
 
 const ROLE_LABEL: Record<string, string> = {
   SUPER_ADMIN: "Super admin",
@@ -20,9 +19,7 @@ function initials(name: string) {
 
 /** Header account control: shows who is signed in and offers sign out. */
 export default function AccountMenu({ name, email, role }: Props) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   // Close on outside click or Escape.
@@ -41,13 +38,6 @@ export default function AccountMenu({ name, email, role }: Props) {
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
-
-  async function signOut() {
-    setBusy(true);
-    await api("POST", "/api/auth/logout").catch(() => undefined);
-    router.replace("/admin/login");
-    router.refresh();
-  }
 
   return (
     <div ref={wrapRef} className="relative">
@@ -71,26 +61,17 @@ export default function AccountMenu({ name, email, role }: Props) {
       </button>
 
       {open && (
-        <div
-          role="menu"
-          className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-line bg-canvas shadow-soft"
-        >
+        <div role="menu" className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-line bg-canvas shadow-soft">
           <div className="border-b border-line px-4 py-3">
             <p className="truncate text-sm font-semibold text-ink">{name}</p>
-            <p className="truncate text-xs text-ink/60">{email}</p>
+            <p className="truncate text-xs text-ink/60">{email ?? "WhatsApp sign-in"}</p>
             <span className="mt-2 inline-block rounded-full bg-chip px-2.5 py-0.5 text-xs font-semibold text-accent">
               {ROLE_LABEL[role] ?? role}
             </span>
           </div>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={signOut}
-            disabled={busy}
-            className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
-          >
-            {busy ? "Signing out…" : "Sign out"}
-          </button>
+          <div className="px-4 py-3">
+            <SignOutButton redirectTo="/admin/login" className="w-full rounded-full border border-line px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50" />
+          </div>
         </div>
       )}
     </div>

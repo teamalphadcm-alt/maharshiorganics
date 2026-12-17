@@ -11,20 +11,20 @@ export default async function UsersPage() {
   const users = await db.user.findMany({
     where: { role: { not: "CUSTOMER" } },
     orderBy: { createdAt: "asc" },
-    select: { id: true, name: true, email: true, role: true, lastLoginAt: true },
+    select: { id: true, name: true, email: true, role: true, createdAt: true },
   });
   return (
     <>
-      <PageTitle title="Staff & roles" subtitle="To add a staff member, have them create an account, then give them a role here. Changing a role signs them out everywhere." />
+      <PageTitle title="Staff & roles" subtitle="To add a staff member, have them create an account, then give them a role here. Role changes apply on their next request." />
       <Card>
         {users.length === 0 ? <Empty>No staff accounts.</Empty> : (
-          <Table head={["Name", "Email", "Role", "Last sign-in"]}>
+          <Table head={["Name", "Email", "Role", "Added"]}>
             {users.map((u) => (
               <tr key={u.id}>
                 <Td className="font-semibold">{u.name}{u.id === me.id && <span className="ml-2 text-xs text-ink/50">(you)</span>}</Td>
                 <Td>{u.email}</Td>
                 <Td><RoleSelect id={u.id} role={u.role} disabled={u.role === "SUPER_ADMIN" || u.id === me.id} /></Td>
-                <Td>{u.lastLoginAt ? u.lastLoginAt.toLocaleString("en-IN") : "never"}</Td>
+                <Td>{u.createdAt.toLocaleDateString("en-IN")}</Td>
               </tr>
             ))}
           </Table>

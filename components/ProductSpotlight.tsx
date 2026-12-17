@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Flower2, Leaf, Smile, Sparkles } from "lucide-react";
 import { FadeIn } from "@/components/client";
 import { SITE, waLink } from "@/lib/site";
+import SkuAddToCart from "@/components/shop/SkuAddToCart";
 
 const URJA = {
   name: "Urja Revitalizing Salt",
@@ -66,7 +67,8 @@ export default function ProductSpotlight({ size = "full" }: { size?: "full" | "c
           </ul>
         </div>
 
-        <div className={`flex flex-wrap gap-3 ${compact ? "mt-6" : "mt-10"}`}>
+        <div className={`flex flex-wrap items-start gap-3 ${compact ? "mt-6" : "mt-10"}`}>
+          <SkuAddToCart sku="URJA-500G" />
           <a href={waLink(URJA.orderMessage)} target="_blank" rel="noopener noreferrer" className="btn-primary">
             Order on WhatsApp
           </a>

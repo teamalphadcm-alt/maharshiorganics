@@ -1,18 +1,13 @@
 import { cookies } from "next/headers";
-import { db } from "@/lib/server/db";
 import { route, ok, assertSameOrigin } from "@/lib/server/http";
-import { REFRESH_COOKIE, clearAuthCookies, hashToken } from "@/lib/server/auth";
+import { clearSessionCookie, revokeSession, SESSION_COOKIE } from "@/lib/server/auth";
 
+/** Ends the current session on the server and clears the cookie. */
 export const POST = route(async (req) => {
   assertSameOrigin(req);
-  const refresh = (await cookies()).get(REFRESH_COOKIE)?.value;
-  if (refresh) {
-    await db.userSession.updateMany({
-      where: { refreshTokenHash: hashToken(refresh), revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
-  }
-  const res = ok({ loggedOut: true });
-  clearAuthCookies(res);
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (token) await revokeSession(token);
+  const res = ok({ signedOut: true });
+  clearSessionCookie(res);
   return res;
 });

@@ -1,12 +1,12 @@
 import { db } from "@/lib/server/db";
 import { route, readBody, ok, errors, assertSameOrigin } from "@/lib/server/http";
-import { requireRole, revokeAllSessions } from "@/lib/server/auth";
+import { requireRole } from "@/lib/server/auth";
 import { audit } from "@/lib/server/audit";
 import { roleSchema } from "@/lib/validators/admin";
 
 /**
- * Changes a user's role. Super admins only. Super admins cannot change their own role, and
- * the target's sessions are revoked so the new role takes effect at once.
+ * Changes a user's role. Super admins only. Super admins cannot change their own role.
+ * Roles are read from the database on every request, so the change applies immediately.
  */
 export const PATCH = route(async (req, ctx) => {
   assertSameOrigin(req);
@@ -21,10 +21,9 @@ export const PATCH = route(async (req, ctx) => {
 
   const updated = await db.user.update({
     where: { id },
-    data: { role, tokenVersion: { increment: 1 } },
+    data: { role },
     select: { id: true, email: true, role: true },
   });
-  await revokeAllSessions(id);
   await audit({ actorId: actor.id, action: "user.role", entity: "User", entityId: id, meta: { from: target.role, to: role } });
   return ok({ user: updated });
 });

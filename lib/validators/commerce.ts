@@ -61,6 +61,12 @@ export const serviceabilityQuerySchema = z.object({
   pincode,
 });
 
+/** Cart view. With a pincode the delivery charge is quoted; `cod` asks for cash-on-delivery rates. */
+export const cartQuerySchema = z.object({
+  pincode: pincode.optional(),
+  cod: z.enum(["0", "1"]).optional(),
+});
+
 export const orderTrackQuerySchema = z.object({
   orderNumber: z.string().trim().min(6).max(40),
   email: z.string().trim().toLowerCase().email().max(160),

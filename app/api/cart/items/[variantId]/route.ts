@@ -26,7 +26,7 @@ export const PATCH = route(async (req, routeCtx) => {
     const updated = await db.cartItem.updateMany({ where: { cartId: cart.id, variantId }, data: { quantity } });
     if (updated.count === 0) throw errors.notFound("Cart item");
   }
-  return ok(await cartView(ctx, auth?.email));
+  return ok(await cartView(ctx, (auth?.email ?? undefined)));
 });
 
 export const DELETE = route(async (req, routeCtx) => {

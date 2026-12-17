@@ -35,6 +35,7 @@ export const GET = route(async (req) => {
   let sent = 0;
   for (const cart of carts) {
     if (!cart.user) continue;
+    if (!cart.user.email) continue; // WhatsApp-only accounts have no email to remind
     // Claim the reminder first so a retried job cannot email the same cart twice.
     const claimed = await db.cart.updateMany({
       where: { id: cart.id, OR: [{ reminderSentAt: null }, { reminderSentAt: { lt: new Date(now - REMINDER_GAP_MS) } }] },

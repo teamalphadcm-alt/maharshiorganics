@@ -28,6 +28,12 @@ const schema = z.object({
   SHIPROCKET_TOKEN: z.string().optional(),
   SHIPROCKET_WEBHOOK_TOKEN: z.string().optional(),
   WHATSAPP_NUMBER: z.string().optional(),
+  MSG91_AUTH_KEY: z.string().optional(),
+  MSG91_API_BASE_URL: z.string().optional(),
+  MSG91_INTEGRATED_NUMBER: z.string().optional(),
+  MSG91_WHATSAPP_TEMPLATE_ID: z.string().optional(),
+  MSG91_WHATSAPP_TEMPLATE_NAMESPACE: z.string().optional(),
+  MSG91_WHATSAPP_LANGUAGE_CODE: z.string().optional(),
   NEXT_PUBLIC_SITE_URL: z.string().optional(),
   CRON_SECRET: z.string().optional(),
 });

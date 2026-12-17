@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
 import CtaBand from "@/components/CtaBand";
 import ProductSpotlight from "@/components/ProductSpotlight";
-import { ProductBrowser, Stagger, StaggerItem } from "@/components/client";
-import { PRODUCTS, SITE } from "@/lib/site";
+import { Stagger, StaggerItem } from "@/components/client";
+import ShopGrid from "@/components/shop/ShopGrid";
+import { listStorefrontProducts } from "@/lib/server/storefront";
+import { PRODUCTS, SITE, waLink } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Organic Products — Millets, Oils, Dals, Spices & More",
@@ -23,7 +25,8 @@ const itemList = {
   })),
 };
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const products = await listStorefrontProducts();
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList) }} />
@@ -38,8 +41,23 @@ export default function ProductsPage() {
         <ProductSpotlight size="compact" />
       </section>
 
-      <section className="container-x py-16 md:py-20">
-        <ProductBrowser />
+      <section className="container-x py-16 md:py-20" aria-label="Shop online">
+        <h2 className="font-display text-3xl text-leaf-900">Shop online</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/60">
+          Add what you need to your cart and check out with Razorpay. Delivery charges are shown once you enter your pincode.
+        </p>
+        <div className="mt-10">
+          {products.length > 0 ? (
+            <ShopGrid products={products} />
+          ) : (
+            <div className="rounded-2xl border border-line bg-canvas p-8 text-center">
+              <p className="text-ink/70">Our online shop is being stocked. For today&apos;s range and prices, message us on WhatsApp.</p>
+              <a href={waLink("Hello Maharshi Organics! I'd like to know what is available today.")} target="_blank" rel="noopener noreferrer" className="btn-primary mt-6 inline-flex">
+                Message on WhatsApp
+              </a>
+            </div>
+          )}
+        </div>
       </section>
 
       <section className="container-x pb-20">

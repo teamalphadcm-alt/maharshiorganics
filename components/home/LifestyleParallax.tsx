@@ -15,7 +15,7 @@ export default function LifestyleParallax() {
   const y = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-10%", "10%"]);
 
   return (
-    <section ref={ref} className="relative isolate flex min-h-[560px] items-center overflow-hidden bg-surface-dark text-white md:min-h-[680px]" aria-labelledby="lifestyle">
+    <section ref={ref} className="relative isolate flex min-h-[480px] items-end sm:min-h-[560px] sm:items-center overflow-hidden bg-surface-dark text-white md:min-h-[680px]" aria-labelledby="lifestyle">
       <motion.div className="absolute inset-x-0 -top-[10%] -bottom-[10%]" style={{ y }} aria-hidden="true">
         <Image
           src="/hero/urja-still-life.png"
@@ -25,9 +25,9 @@ export default function LifestyleParallax() {
           className="object-cover object-[50%_35%]"
         />
       </motion.div>
-      <div className="absolute inset-0 bg-gradient-to-r from-surface-dark/90 via-surface-dark/55 to-surface-dark/10" aria-hidden="true" />
+      <div className="absolute inset-0 bg-gradient-to-t from-surface-dark/90 via-surface-dark/50 to-surface-dark/10 sm:bg-gradient-to-r sm:from-surface-dark/90 sm:via-surface-dark/55 sm:to-surface-dark/10" aria-hidden="true" />
 
-      <div className="container-x relative py-24">
+      <div className="container-x relative py-16 sm:py-24">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -36,7 +36,7 @@ export default function LifestyleParallax() {
           className="max-w-xl"
         >
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-glow">Slow evenings</p>
-          <h2 id="lifestyle" className="font-display mt-5 text-5xl leading-[1.02] md:text-6xl">
+          <h2 id="lifestyle" className="font-display mt-4 text-4xl leading-[1.02] sm:mt-5 sm:text-5xl md:text-6xl">
             Soak. Breathe.
             <br />
             <span className="italic text-glow">Begin again.</span>
@@ -48,7 +48,7 @@ export default function LifestyleParallax() {
             href={waLink(FEATURED_SALT.orderMessage)}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-10 inline-flex min-h-11 items-center justify-center rounded-full bg-white px-7 text-sm font-bold text-accent transition-colors duration-200 hover:bg-chip"
+            className="mt-8 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-white px-7 sm:mt-10 sm:w-auto text-sm font-bold text-accent transition-colors duration-200 hover:bg-chip"
           >
             Order your ritual
           </a>

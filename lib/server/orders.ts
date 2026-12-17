@@ -84,14 +84,16 @@ export async function createOrder(input: CreateOrderInput) {
   const { cart, lines } = await cartLines(input.ctx);
   if (!cart || lines.length === 0) throw errors.unprocessable("Your cart is empty");
 
+  const isCod = input.paymentMethod === "COD";
+  // Shipping is priced here from the delivery address, never from anything the browser sent.
   const summary = await summarise(lines as LineInput[], input.couponCode ?? cart.couponCode ?? null, {
     userId: input.userId,
     email: input.customer.email,
+    delivery: { pincode: input.shippingAddress.pincode, cod: isCod },
   });
   if (summary.issues.length) throw errors.unprocessable(summary.issues[0].message, { issues: summary.issues });
   if (input.couponCode && summary.couponMessage) throw errors.unprocessable(summary.couponMessage);
 
-  const isCod = input.paymentMethod === "COD";
   if (isCod) {
     const cfg = await paymentConfig();
     if (!cfg.codEnabled) throw errors.unprocessable("Cash on delivery is not available right now");

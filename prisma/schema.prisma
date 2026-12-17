@@ -54,12 +54,6 @@ enum PaymentStatus {
   PARTIALLY_REFUNDED
 }
 
-enum OtpPurpose {
-  EMAIL_VERIFY
-  LOGIN
-  PASSWORD_RESET
-}
-
 enum CouponType {
   PERCENT
   FIXED
@@ -105,25 +99,24 @@ enum NotificationStatus {
 // ───────────────────────────── Users & sessions ─────────────────────────────
 
 model User {
-  id              String    @id @default(cuid())
-  email           String    @unique
-  phone           String?   @unique
-  name            String
-  passwordHash    String
-  role            Role      @default(CUSTOMER)
-  emailVerifiedAt DateTime?
-  failedLogins    Int       @default(0)
-  lockedUntil     DateTime?
-  /// Bumped to invalidate every outstanding session (password change, reset, logout-all).
-  tokenVersion    Int       @default(0)
-  lastLoginAt     DateTime?
+  id                 String    @id @default(cuid())
+  /// Optional: WhatsApp sign-up does not collect an email. Unique when present.
+  email              String?   @unique
+  /// E.164 format (+91XXXXXXXXXX). The WhatsApp OTP proves ownership.
+  phone              String?   @unique
+  name               String
+  role               Role      @default(CUSTOMER)
+  emailVerifiedAt    DateTime?
+  /// Set when the phone number is proven with a WhatsApp OTP.
+  phoneVerifiedAt    DateTime?
+  lastLoginAt        DateTime?
   /// Unique code this customer shares; new sign-ups with it are credited as referrals.
-  referralCode    String?   @unique
+  referralCode       String?   @unique
   /// Explicit opt-in for marketing and abandoned-cart emails (required before sending them).
-  marketingConsent   Boolean  @default(false)
+  marketingConsent   Boolean   @default(false)
   marketingConsentAt DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   sessions  UserSession[]
   addresses UserAddress[]
@@ -131,26 +124,9 @@ model User {
   wishlist  Wishlist?
   orders    Order[]
   reviews   Review[]
-  otps      OtpVerification[]
   coupons   CouponUsage[]
   auditLogs AdminAuditLog[]
   returns   ReturnRequest[]
-}
-
-model UserSession {
-  id               String    @id @default(cuid())
-  userId           String
-  refreshTokenHash String    @unique
-  userAgent        String?
-  ipAddress        String?
-  expiresAt        DateTime
-  revokedAt        DateTime?
-  createdAt        DateTime  @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@index([expiresAt])
 }
 
 model UserAddress {
@@ -174,45 +150,27 @@ model UserAddress {
   @@index([userId])
 }
 
-model OtpVerification {
-  id         String     @id @default(cuid())
-  userId     String?
-  email      String
-  purpose    OtpPurpose
-  codeHash   String
-  attempts   Int        @default(0)
-  expiresAt  DateTime
-  consumedAt DateTime?
-  lastSentAt DateTime   @default(now())
-  createdAt  DateTime   @default(now())
-
-  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([email, purpose])
-  @@index([expiresAt])
-}
-
 // ───────────────────────────── Catalogue ─────────────────────────────
 
 model Category {
-  id                String     @id @default(cuid())
-  parentId          String?
-  name              String
-  slug              String     @unique
-  description       String?
-  imageUrl          String?
-  imagePublicId     String?
-  seoTitle          String?
-  seoDescription    String?
-  isActive          Boolean    @default(true)
-  sortOrder         Int        @default(0)
-  createdAt         DateTime   @default(now())
-  updatedAt         DateTime   @updatedAt
+  id             String   @id @default(cuid())
+  parentId       String?
+  name           String
+  slug           String   @unique
+  description    String?
+  imageUrl       String?
+  imagePublicId  String?
+  seoTitle       String?
+  seoDescription String?
+  isActive       Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
-  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
-  children  Category[] @relation("CategoryTree")
-  products  Product[]
-  coupons   Coupon[]
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children Category[] @relation("CategoryTree")
+  products Product[]
+  coupons  Coupon[]
 
   @@index([parentId])
 }
@@ -242,12 +200,12 @@ model Product {
   updatedAt        DateTime      @updatedAt
   deletedAt        DateTime?
 
-  category   Category?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  category   Category?          @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   images     ProductImage[]
   variants   ProductVariant[]
   attributes ProductAttribute[]
-  related    ProductRelation[] @relation("RelatedFrom")
-  relatedBy  ProductRelation[] @relation("RelatedTo")
+  related    ProductRelation[]  @relation("RelatedFrom")
+  relatedBy  ProductRelation[]  @relation("RelatedTo")
   reviews    Review[]
   orderItems OrderItem[]
   wishlists  WishlistItem[]
@@ -261,14 +219,14 @@ model Product {
 }
 
 model ProductImage {
-  id         String   @id @default(cuid())
-  productId  String
-  url        String
-  publicId   String
-  alt        String?
-  sortOrder  Int      @default(0)
-  isPrimary  Boolean  @default(false)
-  createdAt  DateTime @default(now())
+  id        String   @id @default(cuid())
+  productId String
+  url       String
+  publicId  String
+  alt       String?
+  sortOrder Int      @default(0)
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
@@ -289,29 +247,31 @@ model ProductAttribute {
 
 /// Sellable unit: size / colour / material combination with its own stock.
 model ProductVariant {
-  id                 String   @id @default(cuid())
-  productId          String
-  sku                String   @unique
-  title              String
-  size               String?
-  color              String?
-  material           String?
+  id                String   @id @default(cuid())
+  productId         String
+  sku               String   @unique
+  title             String
+  size              String?
+  color             String?
+  material          String?
   /// Variant-specific price in paise; null uses the product price.
-  pricePaise         Int?
-  salePricePaise     Int?
-  stock              Int      @default(0)
+  pricePaise        Int?
+  salePricePaise    Int?
+  /// Packed weight in grams, used for courier quotes. Null uses the default weight.
+  weightGrams       Int?
+  stock             Int      @default(0)
   /// Units held by unpaid checkouts. Available = stock - reservedStock.
-  reservedStock      Int      @default(0)
-  lowStockThreshold  Int      @default(5)
-  isDefault          Boolean  @default(false)
-  isActive           Boolean  @default(true)
-  version            Int      @default(0)
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  reservedStock     Int      @default(0)
+  lowStockThreshold Int      @default(5)
+  isDefault         Boolean  @default(false)
+  isActive          Boolean  @default(true)
+  version           Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
-  product   Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
-  history   InventoryHistory[]
-  cartItems CartItem[]
+  product    Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
+  history    InventoryHistory[]
+  cartItems  CartItem[]
   orderItems OrderItem[]
 
   @@index([productId])
@@ -329,15 +289,15 @@ model ProductRelation {
 }
 
 model InventoryHistory {
-  id        String          @id @default(cuid())
-  variantId String
-  change    Int
+  id         String          @id @default(cuid())
+  variantId  String
+  change     Int
   stockAfter Int
-  reason    InventoryReason
-  reference String?
-  actorId   String?
-  note      String?
-  createdAt DateTime        @default(now())
+  reason     InventoryReason
+  reference  String?
+  actorId    String?
+  note       String?
+  createdAt  DateTime        @default(now())
 
   variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
 
@@ -347,16 +307,16 @@ model InventoryHistory {
 // ───────────────────────────── Cart & wishlist ─────────────────────────────
 
 model Cart {
-  id          String    @id @default(cuid())
-  userId      String?   @unique
+  id             String    @id @default(cuid())
+  userId         String?   @unique
   /// SHA-256 of the random token stored in the guest cookie.
-  guestTokenHash String? @unique
-  couponCode  String?
+  guestTokenHash String?   @unique
+  couponCode     String?
   /// Last time an abandoned-cart reminder was emailed for this cart.
   reminderSentAt DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  expiresAt   DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  expiresAt      DateTime?
 
   user  User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
   items CartItem[]
@@ -400,43 +360,43 @@ model WishlistItem {
 // ───────────────────────────── Orders & payments ─────────────────────────────
 
 model Order {
-  id                  String        @id @default(cuid())
-  orderNumber         String        @unique
-  userId              String?
-  status              OrderStatus   @default(PENDING)
-  paymentMethod       PaymentMethod
-  paymentStatus       PaymentStatus @default(UNPAID)
-  customerName        String
-  customerEmail       String
-  customerPhone       String
-  shippingAddress     Json
-  billingAddress      Json
+  id                   String        @id @default(cuid())
+  orderNumber          String        @unique
+  userId               String?
+  status               OrderStatus   @default(PENDING)
+  paymentMethod        PaymentMethod
+  paymentStatus        PaymentStatus @default(UNPAID)
+  customerName         String
+  customerEmail        String
+  customerPhone        String
+  shippingAddress      Json
+  billingAddress       Json
   deliveryInstructions String?
-  couponCode          String?
+  couponCode           String?
   /// Cart this order was placed from; its items are cleared once payment is captured.
-  cartId              String?
-  subtotalPaise       Int
-  discountPaise       Int           @default(0)
-  taxPaise            Int           @default(0)
-  shippingPaise       Int           @default(0)
-  totalPaise          Int
+  cartId               String?
+  subtotalPaise        Int
+  discountPaise        Int           @default(0)
+  taxPaise             Int           @default(0)
+  shippingPaise        Int           @default(0)
+  totalPaise           Int
   /// Stock is held until this time; expired unpaid orders release it.
   reservationExpiresAt DateTime?
-  stockReleased       Boolean       @default(false)
+  stockReleased        Boolean       @default(false)
   /// Client-supplied key so a retried checkout cannot create two orders.
-  idempotencyKey      String?       @unique
-  createdAt           DateTime      @default(now())
-  updatedAt           DateTime      @updatedAt
+  idempotencyKey       String?       @unique
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
 
-  user     User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
-  items    OrderItem[]
-  history  OrderStatusHistory[]
-  payments Payment[]
-  refunds  Refund[]
+  user      User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items     OrderItem[]
+  history   OrderStatusHistory[]
+  payments  Payment[]
+  refunds   Refund[]
   shipments Shipment[]
-  invoice  Invoice?
-  returns  ReturnRequest[]
-  coupons  CouponUsage[]
+  invoice   Invoice?
+  returns   ReturnRequest[]
+  coupons   CouponUsage[]
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
@@ -446,20 +406,20 @@ model Order {
 
 /// Snapshot of what was bought, so history stays correct after product edits.
 model OrderItem {
-  id           String   @id @default(cuid())
-  orderId      String
-  productId    String?
-  variantId    String?
-  productName  String
-  sku          String
-  variantTitle String
-  unitPaise    Int
-  taxRateBps   Int
-  quantity     Int
-  discountPaise Int     @default(0)
-  taxPaise     Int      @default(0)
+  id             String   @id @default(cuid())
+  orderId        String
+  productId      String?
+  variantId      String?
+  productName    String
+  sku            String
+  variantTitle   String
+  unitPaise      Int
+  taxRateBps     Int
+  quantity       Int
+  discountPaise  Int      @default(0)
+  taxPaise       Int      @default(0)
   lineTotalPaise Int
-  createdAt    DateTime @default(now())
+  createdAt      DateTime @default(now())
 
   order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
@@ -469,13 +429,13 @@ model OrderItem {
 }
 
 model OrderStatusHistory {
-  id        String      @id @default(cuid())
-  orderId   String
+  id         String       @id @default(cuid())
+  orderId    String
   fromStatus OrderStatus?
-  toStatus  OrderStatus
-  note      String?
-  actorId   String?
-  createdAt DateTime    @default(now())
+  toStatus   OrderStatus
+  note       String?
+  actorId    String?
+  createdAt  DateTime     @default(now())
 
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
@@ -526,19 +486,19 @@ model Refund {
 }
 
 model Shipment {
-  id                  String   @id @default(cuid())
-  orderId             String
-  provider            String   @default("shiprocket")
-  providerOrderId     String?
-  providerShipmentId  String?  @unique
-  awb                 String?
-  courierName         String?
-  status              String   @default("CREATED")
-  trackingUrl         String?
-  labelUrl            String?
-  estimatedDelivery   DateTime?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  id                 String    @id @default(cuid())
+  orderId            String
+  provider           String    @default("shiprocket")
+  providerOrderId    String?
+  providerShipmentId String?   @unique
+  awb                String?
+  courierName        String?
+  status             String    @default("CREATED")
+  trackingUrl        String?
+  labelUrl           String?
+  estimatedDelivery  DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
@@ -574,29 +534,29 @@ model ReturnRequest {
 // ───────────────────────────── Marketing ─────────────────────────────
 
 model Coupon {
-  id              String     @id @default(cuid())
-  code            String     @unique
-  description     String?
-  type            CouponType
+  id               String     @id @default(cuid())
+  code             String     @unique
+  description      String?
+  type             CouponType
   /// PERCENT → basis points (1000 = 10%); FIXED → paise; BUY_X_GET_Y → unused.
-  value           Int
-  buyQuantity     Int?
-  getQuantity     Int?
-  minOrderPaise   Int        @default(0)
+  value            Int
+  buyQuantity      Int?
+  getQuantity      Int?
+  minOrderPaise    Int        @default(0)
   maxDiscountPaise Int?
   /// Scope: a coupon applies to all items unless a product or category is set.
-  productId       String?
-  categoryId      String?
-  firstOrderOnly  Boolean    @default(false)
-  isAutomatic     Boolean    @default(false)
-  usageLimit      Int?
-  perUserLimit    Int?
-  usedCount       Int        @default(0)
-  startsAt        DateTime?
-  endsAt          DateTime?
-  isActive        Boolean    @default(true)
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
+  productId        String?
+  categoryId       String?
+  firstOrderOnly   Boolean    @default(false)
+  isAutomatic      Boolean    @default(false)
+  usageLimit       Int?
+  perUserLimit     Int?
+  usedCount        Int        @default(0)
+  startsAt         DateTime?
+  endsAt           DateTime?
+  isActive         Boolean    @default(true)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 
   category Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   usages   CouponUsage[]
@@ -633,8 +593,8 @@ model Review {
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 
-  product Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
-  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   reports ReviewReport[]
 
   @@unique([productId, userId])
@@ -663,10 +623,10 @@ model Newsletter {
 
 /// One row per referred customer. The referrer shares User.referralCode.
 model Referral {
-  id               String   @id @default(cuid())
-  referrerId       String
-  referredUserId   String   @unique
-  createdAt        DateTime @default(now())
+  id             String   @id @default(cuid())
+  referrerId     String
+  referredUserId String   @unique
+  createdAt      DateTime @default(now())
 
   @@index([referrerId])
 }
@@ -674,19 +634,19 @@ model Referral {
 // ───────────────────────────── Content (CMS) ─────────────────────────────
 
 model Banner {
-  id         String    @id @default(cuid())
-  title      String
-  subtitle   String?
-  imageUrl   String
+  id            String    @id @default(cuid())
+  title         String
+  subtitle      String?
+  imageUrl      String
   imagePublicId String?
-  linkUrl    String?
-  placement  String    @default("home-hero")
-  sortOrder  Int       @default(0)
-  isActive   Boolean   @default(true)
-  startsAt   DateTime?
-  endsAt     DateTime?
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  linkUrl       String?
+  placement     String    @default("home-hero")
+  sortOrder     Int       @default(0)
+  isActive      Boolean   @default(true)
+  startsAt      DateTime?
+  endsAt        DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   @@index([placement, isActive])
 }
@@ -720,24 +680,24 @@ model CmsPage {
 }
 
 model FaqItem {
-  id        String   @id @default(cuid())
-  group     String   @default("General")
+  id        String  @id @default(cuid())
+  group     String  @default("General")
   question  String
   answer    String
-  sortOrder Int      @default(0)
-  isActive  Boolean  @default(true)
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
 
   @@index([group, sortOrder])
 }
 
 model Testimonial {
-  id        String   @id @default(cuid())
-  quote     String
-  authorName String
+  id          String   @id @default(cuid())
+  quote       String
+  authorName  String
   authorPlace String?
-  isApproved Boolean @default(false)
-  sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
+  isApproved  Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
 }
 
 /// Key/value site settings: WhatsApp number, announcements, footer and nav content.
@@ -783,4 +743,37 @@ model RateLimit {
   key         String   @id
   count       Int      @default(0)
   windowStart DateTime @default(now())
+}
+
+/// Server-side session for the WhatsApp OTP sign-in. Only a hash of the cookie token is stored.
+model UserSession {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  userAgent  String?
+  ipAddress  String?
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// One WhatsApp OTP. The code is stored only as a keyed hash; the row is consumed on success.
+model OtpChallenge {
+  id         String    @id @default(cuid())
+  phone      String
+  /// Name given at send time; used only when the phone number is new.
+  name       String?
+  codeHash   String
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
 }

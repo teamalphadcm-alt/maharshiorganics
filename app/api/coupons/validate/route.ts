@@ -13,7 +13,7 @@ export const POST = route(async (req) => {
   const lines = (cart?.items ?? []).map((i) => ({ variantId: i.variantId, quantity: i.quantity }));
   if (lines.length === 0) return ok({ valid: false, message: "Add something to your cart first", discountPaise: 0 });
 
-  const s = await summarise(lines, code.toUpperCase(), { userId: auth?.id, email: auth?.email });
+  const s = await summarise(lines, code.toUpperCase(), { userId: auth?.id, email: (auth?.email ?? undefined) });
   if (s.couponMessage || !s.couponCode) {
     return ok({ valid: false, message: s.couponMessage ?? "This coupon code is not valid", discountPaise: 0 });
   }

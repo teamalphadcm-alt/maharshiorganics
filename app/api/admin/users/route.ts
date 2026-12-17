@@ -8,7 +8,7 @@ export const GET = route(async () => {
   const users = await db.user.findMany({
     where: { role: { not: "CUSTOMER" } },
     orderBy: { createdAt: "asc" },
-    select: { id: true, name: true, email: true, role: true, lastLoginAt: true, createdAt: true },
+    select: { id: true, name: true, email: true, role: true, createdAt: true },
   });
   return ok({ users });
 });

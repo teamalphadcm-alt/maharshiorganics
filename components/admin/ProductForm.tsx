@@ -16,7 +16,7 @@ export default function ProductForm({ categories, product }: { categories: { id:
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [variants, setVariants] = useState([{ sku: "", title: "", stock: "0" }]);
+  const [variants, setVariants] = useState([{ sku: "", title: "", stock: "0", weight: "" }]);
   const editing = Boolean(product);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -52,7 +52,7 @@ export default function ProductForm({ categories, product }: { categories: { id:
           ...body,
           variants: variants
             .filter((v) => v.sku && v.title)
-            .map((v) => ({ sku: v.sku, title: v.title, stock: Number(v.stock) || 0 })),
+            .map((v) => ({ sku: v.sku, title: v.title, stock: Number(v.stock) || 0, weightGrams: Number(v.weight) > 0 ? Math.round(Number(v.weight)) : undefined })),
         });
         router.replace(`/admin/products/${created.product.id}`);
       }
@@ -107,13 +107,14 @@ export default function ProductForm({ categories, product }: { categories: { id:
       {!editing && (
         <Card title="Variants">
           {variants.map((v, i) => (
-            <div key={i} className="mb-3 grid gap-3 md:grid-cols-[1fr_1fr_120px]">
+            <div key={i} className="mb-3 grid gap-3 md:grid-cols-[1fr_1fr_120px_160px]">
               <input placeholder="Variant SKU" value={v.sku} onChange={(e) => setVariants(variants.map((x, j) => (j === i ? { ...x, sku: e.target.value } : x)))} className={inputCls} />
               <input placeholder="Title, e.g. 500 g" value={v.title} onChange={(e) => setVariants(variants.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} className={inputCls} />
               <input placeholder="Opening stock" inputMode="numeric" value={v.stock} onChange={(e) => setVariants(variants.map((x, j) => (j === i ? { ...x, stock: e.target.value } : x)))} className={inputCls} />
+              <input placeholder="Weight in grams (packed)" inputMode="numeric" value={v.weight} onChange={(e) => setVariants(variants.map((x, j) => (j === i ? { ...x, weight: e.target.value } : x)))} className={inputCls} />
             </div>
           ))}
-          <button type="button" className="text-sm font-semibold text-accent underline" onClick={() => setVariants([...variants, { sku: "", title: "", stock: "0" }])}>+ Add variant</button>
+          <button type="button" className="text-sm font-semibold text-accent underline" onClick={() => setVariants([...variants, { sku: "", title: "", stock: "0", weight: "" }])}>+ Add variant</button>
         </Card>
       )}
 

@@ -11,6 +11,7 @@ export const variantInputSchema = z.object({
   material: z.string().trim().max(60).optional(),
   pricePaise: paise.optional(),
   salePricePaise: paise.optional(),
+  weightGrams: z.number().int().min(1).max(100_000).optional(),
   stock: z.number().int().min(0).max(1_000_000).default(0),
   lowStockThreshold: z.number().int().min(0).max(10_000).default(5),
   isDefault: z.boolean().optional(),

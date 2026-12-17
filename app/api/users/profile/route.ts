@@ -1,6 +1,6 @@
 import { db } from "@/lib/server/db";
-import { route, readBody, ok, assertSameOrigin, errors } from "@/lib/server/http";
-import { requireUser, verifyPassword, clearAuthCookies } from "@/lib/server/auth";
+import { route, readBody, ok, assertSameOrigin } from "@/lib/server/http";
+import { requireUser } from "@/lib/server/auth";
 import { publicUser } from "@/lib/server/users";
 import { deleteAccountSchema, updateProfileSchema } from "@/lib/validators/auth";
 
@@ -21,16 +21,15 @@ export const PATCH = route(async (req) => {
   return ok({ user: publicUser(user) });
 });
 
-/** Permanently deletes the account. Past orders stay with their snapshots and lose the account link. */
+/**
+ * Permanently deletes the local account. Past orders stay with their snapshots and lose the account link.
+ * The request must confirm by sending { confirm: "DELETE" }.
+ */
 export const DELETE = route(async (req) => {
   assertSameOrigin(req);
   const auth = await requireUser();
-  const input = await readBody(req, deleteAccountSchema);
-  const user = await db.user.findUniqueOrThrow({ where: { id: auth.id } });
-  if (!(await verifyPassword(input.password, user.passwordHash))) throw errors.badRequest("Your password is incorrect");
+  await readBody(req, deleteAccountSchema);
 
-  await db.user.delete({ where: { id: user.id } });
-  const res = ok({ deleted: true });
-  clearAuthCookies(res);
-  return res;
+  await db.user.delete({ where: { id: auth.id } });
+  return ok({ deleted: true });
 });

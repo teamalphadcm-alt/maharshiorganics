@@ -18,12 +18,12 @@ export const POST = route(async (req) => {
   const check = await summarise(
     cart.items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })),
     code.toUpperCase(),
-    { userId: auth?.id, email: auth?.email },
+    { userId: auth?.id, email: (auth?.email ?? undefined) },
   );
   if (check.couponMessage) throw errors.unprocessable(check.couponMessage);
 
   await db.cart.update({ where: { id: cart.id }, data: { couponCode: check.couponCode } });
-  return ok(await cartView(ctx, auth?.email));
+  return ok(await cartView(ctx, (auth?.email ?? undefined)));
 });
 
 export const DELETE = route(async (req) => {
@@ -32,5 +32,5 @@ export const DELETE = route(async (req) => {
   const ctx = await cartContext(auth?.id);
   const cart = await findCart(ctx);
   if (cart) await db.cart.update({ where: { id: cart.id }, data: { couponCode: null } });
-  return ok(await cartView(ctx, auth?.email));
+  return ok(await cartView(ctx, (auth?.email ?? undefined)));
 });

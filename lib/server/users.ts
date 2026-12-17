@@ -13,10 +13,3 @@ export function publicUser(u: Pick<User, "id" | "email" | "name" | "phone" | "ro
     createdAt: u.createdAt,
   };
 }
-
-/** Dummy hash so unknown emails cost the same time as known ones (prevents account enumeration by timing). */
-let dummy: Promise<string> | undefined;
-export function dummyHash(): Promise<string> {
-  if (!dummy) dummy = import("bcryptjs").then((b) => b.default.hash("timing-equaliser-not-a-password", 12));
-  return dummy;
-}

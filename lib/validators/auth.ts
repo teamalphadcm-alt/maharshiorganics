@@ -45,7 +45,7 @@ export const updateProfileSchema = z
   })
   .refine((v) => v.name !== undefined || v.phone !== undefined, "Nothing to update");
 
-export const deleteAccountSchema = z.object({ password: z.string().min(1).max(128) });
+export const deleteAccountSchema = z.object({ confirm: z.literal("DELETE") });
 
 export const addressSchema = z.object({
   label: z.string().trim().max(40).optional(),
@@ -61,3 +61,9 @@ export const addressSchema = z.object({
 });
 
 export const addressPatchSchema = addressSchema.partial();
+
+/** Second step for staff sign-in: the challenge from the password step plus a 6-digit authenticator code. */
+export const mfaVerifySchema = z.object({
+  challenge: z.string().min(20).max(4000),
+  code: otpCode,
+});

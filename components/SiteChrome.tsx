@@ -5,8 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Facebook, Instagram, Menu, X } from "lucide-react";
 import { NAV, SITE, waLink } from "@/lib/site";
+import AccountLink from "@/components/account/AccountLink";
+import CartLink from "@/components/cart/CartLink";
 
 /* ───────────────────────── WhatsApp icon ───────────────────────── */
 export function WhatsAppIcon({ className = "h-6 w-6" }: { className?: string }) {
@@ -21,33 +23,37 @@ export function WhatsAppIcon({ className = "h-6 w-6" }: { className?: string }) 
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => setOpen(false), [pathname]);
 
-  // Homepage: the header floats transparently over the hero until the page is scrolled.
-  // The negative bottom margin lets the hero start underneath it. Other pages are unchanged.
-  const transparentTop = pathname === "/" && !scrolled;
-  const light = transparentTop && !open;
+  // The header is always its own glass bar above the page content. The hero starts directly beneath it.
+  const light = false;
 
-  if (pathname?.startsWith("/admin")) return null;
+  // Admin panel pages have their own header. The sign-in page uses the normal site header.
+  if (pathname?.startsWith("/admin") && pathname !== "/admin/login") return null;
   return (
     <header
-      className={`sticky top-0 z-40 border-b transition-[background-color,border-color] duration-300 ${
-        transparentTop ? "-mb-[calc(5rem+1px)] border-transparent" : "border-line"
-      } ${light ? "bg-transparent" : "bg-canvas"}`}
+      className="sticky top-0 z-40 border-b border-white/50"
     >
-      <div className="container-x flex h-20 items-center justify-between gap-6">
-        <Link href="/" className="flex items-center gap-3" aria-label="Maharshi Organics home">
+      {/* Liquid-glass layer. It sits behind the content and is not the header itself, so a backdrop
+          filter here cannot trap fixed-position children such as the mobile menu. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-canvas/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_12px_32px_-16px_rgba(44,54,38,0.35)] backdrop-blur-2xl backdrop-saturate-200"
+      />
+      {/* Phones: menu left, logo centred, cart right. Desktop: logo left, links and actions right. */}
+      <div className="container-x grid h-20 grid-cols-[1fr_auto_1fr] items-center gap-3 xl:flex xl:justify-between xl:gap-6">
+          <button
+            onClick={() => setOpen((v) => !v)}
+            className={`grid h-11 w-11 place-items-center justify-self-start rounded-full xl:hidden ${light ? "text-white hover:bg-white/15" : "text-accent hover:bg-mint"}`}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+          >
+            {open ? <X className="h-5 w-5" strokeWidth={1.5} /> : <Menu className="h-5 w-5" strokeWidth={1.5} />}
+          </button>
+        <Link href="/" className="flex items-center justify-self-center gap-2 sm:gap-3 xl:justify-self-auto" aria-label="Maharshi Organics home">
           <Image src="/logo.png" alt="Maharshi Organics logo" width={40} height={59} className="h-11 w-auto object-contain" priority />
-          <span className={`text-xl font-bold leading-none tracking-tight ${light ? "text-white" : "text-accent"}`}>
+          <span className={`whitespace-nowrap text-lg font-bold leading-none tracking-tight sm:text-xl ${light ? "text-white" : "text-accent"}`}>
             Maharshi <span className={`font-medium ${light ? "text-glow" : "text-leaf-500"}`}>Organics</span>
           </span>
         </Link>
@@ -76,23 +82,19 @@ export function Header() {
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-self-end gap-1.5 sm:gap-3 xl:justify-self-auto">
+          <CartLink light={light} />
+          <AccountLink light={light} />
           <a
             href={waLink()}
             target="_blank"
             rel="noopener noreferrer"
-            className={`btn-primary hidden whitespace-nowrap !px-5 sm:inline-flex ${light ? "!border-white !bg-white !text-accent hover:!bg-chip" : ""}`}
+            aria-label="Order on WhatsApp"
+            className={`btn-primary hidden whitespace-nowrap !px-3 sm:inline-flex 2xl:!px-5 ${light ? "!border-white !bg-white !text-accent hover:!bg-chip" : ""}`}
           >
-            Order on WhatsApp
+            <WhatsAppIcon className="h-5 w-5" />
+            <span className="hidden 2xl:inline">Order on WhatsApp</span>
           </a>
-          <button
-            onClick={() => setOpen((v) => !v)}
-            className={`grid h-11 w-11 place-items-center rounded-full xl:hidden ${light ? "text-white hover:bg-white/15" : "text-accent hover:bg-mint"}`}
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-          >
-            {open ? <X className="h-5 w-5" strokeWidth={1.5} /> : <Menu className="h-5 w-5" strokeWidth={1.5} />}
-          </button>
         </div>
       </div>
 
@@ -159,65 +161,95 @@ export function BuiltByBadge() {
 export function Footer() {
   const pathname = usePathname();
   if (pathname?.startsWith("/admin")) return null;
+
+  const columns: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
+    {
+      title: "Know us better",
+      links: [
+        { label: "About us", href: "/about" },
+        { label: "Our team", href: "/team" },
+        { label: "Gallery", href: "/gallery" },
+        { label: "Products", href: "/products" },
+      ],
+    },
+    {
+      title: "Policies",
+      links: [
+        { label: "Shipping policy", href: "/shipping-policy" },
+        { label: "Returns & refunds", href: "/returns-refunds" },
+        { label: "Privacy policy", href: "/privacy" },
+        { label: "Terms & conditions", href: "/terms" },
+      ],
+    },
+    {
+      title: "Support",
+      links: [
+        { label: "Track your order", href: "/track-order" },
+        { label: "Contact us", href: "/contact" },
+        { label: "WhatsApp us", href: waLink(), external: true },
+        { label: "Directions", href: SITE.mapsLink, external: true },
+      ],
+    },
+  ];
+
   return (
-    <footer className="bg-surface-dark text-white">
-      <div className="container-x grid gap-12 py-20 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
-        <div>
-          <p className="text-2xl font-bold tracking-tight text-white">
-            Maharshi <span className="font-medium text-chip">Organics</span>
-          </p>
-          <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/70">
-            100% certified, authentic organic food for a healthier life — grown and processed without chemical fertilizers, pesticides or preservatives.
-          </p>
-        </div>
+    <footer className="bg-mint pb-4 pt-10 sm:pb-6">
+      <div className="mx-3 overflow-hidden rounded-[2rem] bg-surface-dark text-white sm:mx-6 sm:rounded-[2.5rem] md:mx-8">
+        <div className="px-6 pt-12 sm:px-10 md:px-14 md:pt-16">
+          <div className="grid gap-12 md:grid-cols-[1.25fr_1fr_1fr_1fr] md:gap-10">
+            <div>
+              <p className="text-3xl font-bold tracking-tight text-white">
+                Maharshi <span className="font-medium text-glow">Organics</span>
+              </p>
+              <p className="mt-5 max-w-sm text-lg leading-snug text-white/90">
+                Thoughtful daily wellness, made to support your routine.
+              </p>
+              <p className="mt-5 text-sm font-bold uppercase tracking-[0.12em] text-glow">#CertifiedOrganic</p>
+              <address className="mt-8 space-y-1 text-sm not-italic leading-relaxed text-white/70">
+                {SITE.addressLines.map((l) => (
+                  <p key={l}>{l}</p>
+                ))}
+              </address>
+            </div>
 
-        <div>
-          <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-chip">Explore</h3>
-          <ul className="mt-5 space-y-2.5 text-sm text-white/75">
-            {NAV.map((n) => (
-              <li key={n.href}>
-                <Link href={n.href} className="transition-colors hover:text-white">
-                  {n.label}
-                </Link>
-              </li>
+            {columns.map((col) => (
+              <nav key={col.title} aria-label={col.title}>
+                <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-white">{col.title}</h3>
+                <ul className="mt-5 space-y-3.5 text-[15px] text-white/80">
+                  {col.links.map((l) => (
+                    <li key={l.label}>
+                      {l.external ? (
+                        <a href={l.href} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">
+                          {l.label}
+                        </a>
+                      ) : (
+                        <Link href={l.href} className="transition-colors hover:text-white">
+                          {l.label}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             ))}
-          </ul>
-        </div>
-
-        <div>
-          <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-chip">We stock</h3>
-          <ul className="mt-5 space-y-2.5 text-sm text-white/75">
-            {["Millets & Grains", "Pulses & Dals", "Cold-Pressed Oils", "Spices & Masalas", "Organic Jaggery", "Himalayan Pink Rock Salt", "Bath Salts"].map((c) => (
-              <li key={c}>
-                <Link href="/products" className="transition-colors hover:text-white">
-                  {c}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-chip">Visit</h3>
-          <address className="mt-5 space-y-1 text-sm not-italic leading-relaxed text-white/75">
-            {SITE.addressLines.map((l) => (
-              <p key={l}>{l}</p>
-            ))}
-          </address>
-          <a href={SITE.phoneHref} className="mt-5 block text-xl font-bold text-white hover:text-chip">
-            {SITE.phoneDisplay}
-          </a>
-          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/75">
-            <a href={SITE.mapsLink} target="_blank" rel="noopener noreferrer" className="hover:text-white">Directions</a>
-            <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-white">Instagram</a>
-            <a href={SITE.facebook} target="_blank" rel="noopener noreferrer" className="hover:text-white">Facebook</a>
           </div>
         </div>
-      </div>
-      <div className="border-t border-white/10">
-        <div className="container-x flex flex-col items-center justify-between gap-5 py-6 text-xs text-white/50 md:flex-row">
-          <p>© {new Date().getFullYear()} {SITE.legalName}</p>
-          <BuiltByBadge />
+
+        <div className="mt-14 border-t border-white/15 px-6 py-6 sm:px-10 md:px-14">
+          <div className="flex flex-col items-start justify-between gap-5 md:flex-row md:items-center">
+            <div className="flex items-center gap-3">
+              <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-11 w-11 place-items-center rounded-full border border-white/20 text-white/85 transition-colors hover:border-white hover:text-white">
+                <Instagram className="h-5 w-5" strokeWidth={1.6} />
+              </a>
+              <a href={SITE.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="grid h-11 w-11 place-items-center rounded-full border border-white/20 text-white/85 transition-colors hover:border-white hover:text-white">
+                <Facebook className="h-5 w-5" strokeWidth={1.6} />
+              </a>
+            </div>
+            <div className="flex w-full flex-col gap-4 text-xs text-white/55 md:w-auto md:flex-row md:items-center md:gap-8">
+              <p>© {new Date().getFullYear()} {SITE.legalName}</p>
+              <BuiltByBadge />
+            </div>
+          </div>
         </div>
       </div>
     </footer>
