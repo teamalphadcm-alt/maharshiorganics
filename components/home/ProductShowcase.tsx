@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { Star } from "lucide-react";
-import AddToCartButton from "@/components/shop/AddToCartButton";
+import CartStepper from "@/components/shop/CartStepper";
 import { FadeIn } from "@/components/client";
 import ScrollRow from "@/components/home/ScrollRow";
 import { TAG_ICONS, formatINR } from "@/components/home/shop-ui";
@@ -16,6 +16,10 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: "new", label: "New launch" },
   { key: "bath", label: "Bath salts" },
 ];
+
+/** Full-width outlined "+ Cart" button, matching the product cards. */
+const CART_BUTTON =
+  "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-accent bg-canvas px-6 text-sm font-bold text-accent transition-colors hover:bg-accent hover:text-white disabled:cursor-not-allowed disabled:opacity-50";
 
 const TILE_TINTS = ["bg-chip", "bg-[#efe4d2]", "bg-[#e9e3d3]", "bg-[#dfe6d6]"];
 
@@ -49,6 +53,8 @@ function ProductCard({ p, tint, variants }: { p: ShopProduct; tint: string; vari
   const image = pack?.image ?? p.image;
   const imagePos = pack?.image ? pack.imagePos : p.imagePos;
   const price = p.unitPrice !== undefined ? p.unitPrice * (pack?.qty ?? 1) : undefined;
+  const mrp = p.mrpPrice !== undefined ? p.mrpPrice * (pack?.qty ?? 1) : undefined;
+  const discount = price !== undefined && mrp !== undefined && mrp > price ? Math.round((1 - price / mrp) * 100) : undefined;
 
   const message =
     price !== undefined
@@ -98,7 +104,7 @@ function ProductCard({ p, tint, variants }: { p: ShopProduct; tint: string; vari
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         {p.packs ? (
           <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="radiogroup" aria-label={`Pack size for ${p.name}`}>
-            <span className="shrink-0 text-xs font-bold text-ink/55">Pack:</span>
+            <span className="shrink-0 text-sm font-semibold text-ink/55">Pack:</span>
             {p.packs.map((pk, i) => (
               <button
                 key={pk.label}
@@ -106,26 +112,24 @@ function ProductCard({ p, tint, variants }: { p: ShopProduct; tint: string; vari
                 role="radio"
                 aria-checked={i === packIdx}
                 onClick={() => setPackIdx(i)}
-                className={`shrink-0 rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
-                  i === packIdx ? "border-accent bg-chip text-accent" : "border-line text-ink/70 hover:border-accent/40"
+                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  i === packIdx ? "border-accent bg-chip text-accent" : "border-line bg-canvas text-ink/70 hover:border-accent/40"
                 }`}
               >
                 {pk.label}
               </button>
             ))}
           </div>
-        ) : (
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink/45">{p.detail}</p>
-        )}
+        ) : null}
 
-        <h3 className="mt-4 line-clamp-2 text-lg leading-snug text-accent">{p.name}</h3>
-        {p.packs && <p className="mt-1 text-sm text-ink/55">{p.detail}</p>}
+        <h3 className="mt-5 line-clamp-2 font-display text-xl leading-snug text-accent">{p.name}</h3>
+        <p className="mt-1 text-sm text-ink/55">{p.detail}</p>
 
-        <ul className="mb-5 mt-4 flex flex-wrap gap-2">
+        <ul className="mt-4 flex flex-wrap gap-2">
           {p.tags.map(({ label, icon }) => {
             const Icon = TAG_ICONS[icon];
             return (
-              <li key={label} className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1.5 text-xs font-bold text-accent">
+              <li key={label} className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1.5 text-xs font-semibold text-accent">
                 <Icon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 {label}
               </li>
@@ -133,41 +137,30 @@ function ProductCard({ p, tint, variants }: { p: ShopProduct; tint: string; vari
           })}
         </ul>
 
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-5">
+        <div className="mt-auto pt-6">
           {price !== undefined ? (
-            <p>
-              <span className="text-xl font-bold text-accent">{formatINR(price)}</span>
-              <span className="block text-[11px] text-ink/50">Incl. all taxes</span>
-            </p>
+            <div>
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                <span className="text-2xl font-bold text-accent">{formatINR(price)}</span>
+                {mrp !== undefined && <span className="text-sm text-ink/45 line-through">{formatINR(mrp)}</span>}
+                {discount !== undefined && <span className="text-sm font-bold text-leaf-500">{discount}% off</span>}
+              </div>
+              <p className="mt-0.5 text-[11px] text-ink/50">Incl. all taxes</p>
+            </div>
           ) : (
             <p className="text-sm font-bold text-ink/60">Price on request</p>
           )}
-          {variant ? (
-            <div className="shrink-0 text-right">
-              <AddToCartButton
-                key={`${variant.variantId}-${pack?.qty ?? 1}`}
-                variantId={variant.variantId}
-                quantity={pack?.qty ?? 1}
-                disabled={variant.available < (pack?.qty ?? 1)}
-                className="btn-primary !min-h-10 !px-5"
-              />
-            </div>
-          ) : (
-            <a href={waLink(message)} target="_blank" rel="noopener noreferrer" className="btn-primary shrink-0 !min-h-10 !px-5">
-              {price !== undefined ? "Order" : "Ask price"}
-            </a>
-          )}
+
+          <div className="mt-4">
+            {variant ? (
+              <CartStepper variantId={variant.variantId} addQuantity={pack?.qty ?? 1} available={variant.available} />
+            ) : (
+              <a href={waLink(message)} target="_blank" rel="noopener noreferrer" className={CART_BUTTON}>
+                {price !== undefined ? "Order on WhatsApp" : "Ask on WhatsApp"}
+              </a>
+            )}
+          </div>
         </div>
-        {variant && (
-          <a
-            href={waLink(message)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-3 self-end text-xs font-bold text-accent/80 underline decoration-accent/25 underline-offset-4 hover:text-accent hover:decoration-accent"
-          >
-            Or order on WhatsApp
-          </a>
-        )}
       </div>
     </article>
   );

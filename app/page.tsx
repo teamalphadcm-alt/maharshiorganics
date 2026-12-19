@@ -6,7 +6,6 @@ import ProductShowcase from "@/components/home/ProductShowcase";
 import Testimonials from "@/components/home/Testimonials";
 import Ingredients from "@/components/home/Ingredients";
 import BrandStory from "@/components/home/BrandStory";
-import LifestyleParallax from "@/components/home/LifestyleParallax";
 import Newsletter from "@/components/home/Newsletter";
 import ShopReels from "@/components/home/ShopReels";
 
@@ -56,9 +55,6 @@ export default function HomePage() {
 
       {/* 10 · Brand credibility */}
       <BrandStory />
-
-      {/* 11 · Lifestyle imagery */}
-      <LifestyleParallax />
 
       {/* 11b · Shop our reels */}
       <div className="pt-16 md:pt-24">

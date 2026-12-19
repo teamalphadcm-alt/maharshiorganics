@@ -4,7 +4,15 @@
 
 export const SITE = {
   name: "Maharshi Organics",
-  legalName: "Sri Maharshi Organics",
+  legalName: "Sowmya Renukaaradhya (trading as Maharshi Organics)",
+  /** From the GST registration certificate (Form GST REG-06). */
+  gst: {
+    gstin: "29AYIPR4530Q1ZL",
+    legalName: "Sowmya Renukaaradhya",
+    tradeName: "Maharshi Organics",
+    constitution: "Proprietorship",
+    state: "Karnataka",
+  },
   tagline: "100% Certified, Authentic Organic Food",
   description:
     "Maharshi Organics, Rajajinagar, Bengaluru — certified organic groceries, millets, cold-pressed oils, pulses, spices, jaggery, Himalayan pink rock salt and natural products. Grown without chemical fertilizers, pesticides or preservatives.",
@@ -13,6 +21,7 @@ export const SITE = {
   phoneDisplay: "076769 91488",
   phoneIntl: "+91 76769 91488",
   phoneHref: "tel:+917676991488",
+  email: "Srimaharshiorganics@gmail.com",
   whatsappNumber: "917676991488",
   addressLines: [
     "Ground Floor, #751, Shop A, 60th Cross Rd",
@@ -268,6 +277,8 @@ export type ShopProduct = {
   emoji?: string;
   /** Price of one unit in rupees; omitted means "price on request". */
   unitPrice?: number;
+  /** Crossed-out price of one unit (MRP). Shown with the discount when set. */
+  mrpPrice?: number;
   /** SKU of the matching database variant. When it exists and is active, the card adds to cart. */
   variantSku?: string;
   /** Pack options; each multiplies the unit price. A pack may show its own photo. */

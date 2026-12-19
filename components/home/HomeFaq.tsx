@@ -63,7 +63,14 @@ export default function HomeFaq() {
                 const panelId = `${baseId}-panel-${i}`;
                 const buttonId = `${baseId}-button-${i}`;
                 return (
-                  <div key={item.q} className="border-b border-white/15">
+                  <motion.div
+                    key={item.q}
+                    initial={reduce ? false : { opacity: 0, x: -28 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, margin: "-40px" }}
+                    transition={{ duration: 0.6, delay: Math.min(i, 6) * 0.08, ease }}
+                    className="border-b border-white/15"
+                  >
                     <h3>
                       <button
                         id={buttonId}
@@ -102,7 +109,7 @@ export default function HomeFaq() {
                         </motion.div>
                       )}
                     </AnimatePresence>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
